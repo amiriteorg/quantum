@@ -21,8 +21,11 @@ Decision:
 2. **Design system:** monochrome glass, dark and light themes with measured WCAG AA contrast;
    charcoal, silver and frosted-white surfaces; thin translucent borders, inset glass
    highlights, chrome-gradient display accents, a subtle grain and orbital backdrop; Manrope
-   display/UI type and JetBrains Mono metadata; an orbital "index instrument" hero panel;
-   glass cards with restrained motion and a floating mobile bottom navigation dock. Fonts are
+   display/UI type and JetBrains Mono metadata; a live interactive "index topology" hero panel
+   plotting the six largest sources as labelled orbital nodes with counts, hover/focus
+   tooltips and click-through into source-filtered results; native `<progress>` coverage
+   meters on source cards; glass cards with restrained motion and a floating mobile bottom
+   navigation dock. Fonts are
    SIL Open Font License 1.1 with license texts under `web/fonts/` (Instrument Serif remains
    licensed in the tree but is no longer loaded by the UI).
 3. **Workflow and states:** home discovery with catalogue stats and suggested searches;
@@ -70,7 +73,7 @@ Alternatives and tradeoffs:
 Consequences:
 
 - The binary carries ~0.6 MB of embedded web assets; no separate static server or CDN is
-  required. Changing assets requires rebuilding `qntm` (the `?v=3` query is bumped on changes).
+  required. Changing assets requires rebuilding `qntm` (the `?v=4` query is bumped on changes).
 - UI copy is English only; results need JavaScript; there is no service-worker offline mode
   or server-side rendering beyond the shell. These are recorded in `docs/GAPS.md`.
 - The local preview uses the Mac mini data directory behind the Tailscale Funnel at

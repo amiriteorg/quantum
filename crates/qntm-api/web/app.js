@@ -19,6 +19,23 @@
 
   const FILTER_KEYS = ["kind", "source", "tag", "lang"];
 
+  const ORBIT_LABELS = {
+    occrp: "OCCRP",
+    "global-initiative": "GI-TOC",
+    icij: "ICIJ",
+    unodc: "UNODC",
+    "rust-forum": "Rust Forum",
+    "archiveteam-wiki": "ArchiveTeam",
+    "debian-lists": "Debian Lists",
+    "python-forum": "Python Forum",
+    "anarchist-library": "Anarchist Library",
+    "stolen-sharpie": "Stolen Sharpie",
+    "zine-library": "Zine Library",
+    "openlibrary-subjects": "Open Library",
+    "project-gutenberg": "Gutenberg",
+    "standard-ebooks": "Standard Ebooks",
+  };
+
   const state = {
     view: "home",
     query: "",
@@ -94,6 +111,9 @@
     atlasTotal: document.getElementById("atlas-total"),
     atlasSources: document.getElementById("atlas-sources"),
     atlasBrowseAll: document.getElementById("atlas-browse-all"),
+    orbitNodes: document.getElementById("orbit-nodes"),
+    orbitStatus: document.getElementById("orbit-status"),
+    orbitCaptionText: document.getElementById("orbit-caption-text"),
   };
 
   /* Small DOM helpers ---------------------------------------------------- */
@@ -168,6 +188,25 @@
     } catch (_) {
       return raw || "";
     }
+  }
+
+  function shortSourceName(name) {
+    const clean = String(name || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= 20) return clean;
+    const beforeDash = clean.split(/\s+[—–-]\s+/)[0];
+    if (beforeDash && beforeDash.length <= 14) return beforeDash;
+    const words = clean.split(" ");
+    let short = words[0];
+    for (let i = 1; i < words.length; i += 1) {
+      const next = `${short} ${words[i]}`;
+      if (next.length > 19) break;
+      short = next;
+    }
+    return short === clean ? clean : `${short}…`;
+  }
+
+  function orbitLabel(source) {
+    return ORBIT_LABELS[source.id] || shortSourceName(source.name);
   }
 
   function sourceById(id) {
@@ -445,6 +484,7 @@
       state.shellError = errors[0].reason?.message || "The index is unavailable.";
     }
     updateStats();
+    renderOrbit();
     renderHomeSources();
     renderFilterOptions();
     renderSourcesView();
@@ -551,13 +591,74 @@
     if (freshness) freshness.textContent = web?.last_fetched_at ? formatRelativeTime(web.last_fetched_at) : "—";
   }
 
+  /* Live index topology -------------------------------------------------- */
+  function renderOrbit() {
+    if (!dom.orbitNodes) return;
+    const sources = state.sources || [];
+    if (!sources.length) {
+      if (dom.orbitStatus) dom.orbitStatus.textContent = state.shellError ? "Offline" : "Live";
+      if (dom.orbitCaptionText && state.webStats?.undernet?.pages) {
+        dom.orbitCaptionText.textContent = `${formatNumber(state.webStats.undernet.pages)} pages indexed`;
+      }
+      return;
+    }
+    const pages = state.webStats?.undernet?.pages;
+    if (dom.orbitStatus) dom.orbitStatus.textContent = `Live · ${formatNumber(sources.length)} sources`;
+    if (dom.orbitCaptionText) {
+      dom.orbitCaptionText.textContent =
+        pages !== undefined
+          ? `${formatNumber(pages)} pages indexed across ${formatNumber(sources.length)} sources`
+          : "Indexing the slow web";
+    }
+    const ranked = sources
+      .map((source) => ({ source, count: facetCount(state.facets?.sources, source.id) || 0 }))
+      .filter((entry) => entry.count > 0)
+      .sort((a, b) => b.count - a.count || a.source.name.localeCompare(b.source.name))
+      .slice(0, 6);
+    if (!ranked.length) return;
+    dom.orbitNodes.replaceChildren();
+    ranked.forEach(({ source, count }, index) => {
+      const label = `${formatNumber(count)} page${count === 1 ? "" : "s"}`;
+      dom.orbitNodes.append(
+        el(
+          "button",
+          {
+            class: `orbit-node orbit-pos-${index}`,
+            type: "button",
+            attrs: {
+              "aria-label": `${source.name} — ${kindMeta(source.kind).label}, ${label}. Browse this source.`,
+            },
+            on: { click: () => openSource(source.id) },
+          },
+          [
+            el("span", { class: "orbit-dot", attrs: { "aria-hidden": "true" } }),
+            el("span", { class: "orbit-node-label" }, [
+              el("span", { class: "orbit-node-name", text: orbitLabel(source) }),
+              el("span", { class: "orbit-node-count mono", text: formatNumber(count) }),
+            ]),
+            el("span", { class: "orbit-node-tip", attrs: { "aria-hidden": "true" } }, [
+              el("span", { class: "orbit-tip-kicker mono", text: `${kindMeta(source.kind).label} · ${label}` }),
+              el("span", { class: "orbit-tip-title", text: source.name }),
+              el("span", { class: "orbit-tip-action mono", text: "Browse source →" }),
+            ]),
+          ],
+        ),
+      );
+    });
+  }
+
   /* Source cards --------------------------------------------------------- */
-  function sourceCard(source) {
+  function sourceCard(source, maxCount = 1) {
     const count = facetCount(state.facets?.sources, source.id);
     const countLabel =
       count === null ? "not yet indexed" : `${formatNumber(count)} page${count === 1 ? "" : "s"}`;
+    const coverage = count === null || !maxCount ? 0 : Math.min(100, Math.round((count / maxCount) * 100));
     const card = el("article", { class: "source-card" }, [
       el("div", { class: "source-card-top" }, [kindBadge(source.kind), el("span", { class: "source-pages", text: countLabel })]),
+      el("progress", {
+        class: "source-meter",
+        attrs: { max: "100", value: String(coverage), "aria-hidden": "true" },
+      }),
       el("h3", { class: "source-title" }, [
         el(
           "a",
@@ -611,7 +712,11 @@
       const cb = facetCount(state.facets?.sources, b.id) || 0;
       return cb - ca;
     });
-    for (const source of sorted.slice(0, 6)) dom.homeSourcesGrid.append(sourceCard(source));
+    const maxCount = Math.max(
+      1,
+      ...sorted.map((source) => facetCount(state.facets?.sources, source.id) || 0),
+    );
+    for (const source of sorted.slice(0, 6)) dom.homeSourcesGrid.append(sourceCard(source, maxCount));
   }
 
   function renderSourcesView() {
@@ -633,7 +738,11 @@
       }
       return;
     }
-    for (const source of state.sources) dom.sourcesGrid.append(sourceCard(source));
+    const maxCount = Math.max(
+      1,
+      ...state.sources.map((source) => facetCount(state.facets?.sources, source.id) || 0),
+    );
+    for (const source of state.sources) dom.sourcesGrid.append(sourceCard(source, maxCount));
   }
 
   /* Filters -------------------------------------------------------------- */

@@ -841,6 +841,8 @@ mod tests {
         assert!(body.contains("aria-live=\"polite\""));
         assert!(body.contains("The Underworld Atlas"));
         assert!(body.contains("id=\"view-atlas\""));
+        assert!(body.contains("id=\"orbit-nodes\""));
+        assert!(body.contains("id=\"orbit-status\""));
 
         let css = get("/assets/styles.css").await;
         assert_eq!(css.status(), StatusCode::OK);
@@ -857,6 +859,7 @@ mod tests {
         assert!(js_body.contains("undernet/search"));
         assert!(js_body.contains("undernet/facets"));
         assert!(js_body.contains("underworld-atlas"));
+        assert!(js_body.contains("renderOrbit"));
 
         let font = get("/assets/manrope.woff2").await;
         assert_eq!(font.status(), StatusCode::OK);

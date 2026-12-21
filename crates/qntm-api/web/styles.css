@@ -835,6 +835,10 @@ html[data-theme="light"] .orbit-frame::before {
 .orbit-line-1 { stop-color: var(--text); stop-opacity: 0.65; }
 .orbit-line-2 { stop-color: var(--text); stop-opacity: 0.3; }
 .orbit-line-3 { stop-color: var(--text); stop-opacity: 0.04; }
+.orbit-map {
+  position: relative;
+  z-index: 1;
+}
 .orbit {
   position: relative;
   z-index: 1;
@@ -843,8 +847,7 @@ html[data-theme="light"] .orbit-frame::before {
   height: auto;
   color: var(--text);
 }
-.orbit-spin,
-.orbit-node {
+.orbit-spin {
   transform-origin: 260px 240px;
 }
 .orbit-spin-slow {
@@ -853,41 +856,185 @@ html[data-theme="light"] .orbit-frame::before {
 .orbit-spin-reverse {
   animation: orbit-spin-reverse 120s linear infinite;
 }
+.orbit-nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
 .orbit-node {
-  fill: currentColor;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  pointer-events: auto;
+  animation: node-enter 0.5s ease both;
+  transition: transform 0.2s ease;
 }
-.orbit-node-b {
-  opacity: 0.8;
+.orbit-node:nth-child(2) { animation-delay: 70ms; }
+.orbit-node:nth-child(3) { animation-delay: 140ms; }
+.orbit-node:nth-child(4) { animation-delay: 210ms; }
+.orbit-node:nth-child(5) { animation-delay: 280ms; }
+.orbit-node:nth-child(6) { animation-delay: 350ms; }
+.orbit-node:hover,
+.orbit-node:focus-visible {
+  z-index: 4;
+  transform: translate(-50%, -50%) scale(1.03);
 }
-.orbit-node-c {
-  opacity: 0.66;
+.orbit-node.is-static {
+  pointer-events: none;
 }
-.orbit-node-d {
-  opacity: 0.55;
+.orbit-pos-0 { left: 74.2%; top: 29.6%; }
+.orbit-pos-1 { left: 28.8%; top: 34.2%; }
+.orbit-pos-2 { left: 78.5%; top: 73.3%; }
+.orbit-pos-3 { left: 23.5%; top: 70%; }
+.orbit-pos-4 { left: 50%; top: 18%; }
+.orbit-pos-5 { left: 50%; top: 82%; }
+.orbit-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--surface-2), 0 0 18px var(--text);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.orbit-ping {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  opacity: 0.35;
+.orbit-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
   animation: ping 4.5s ease-out infinite;
 }
-.orbit-node-a,
-.orbit-node-b,
-.orbit-node-c {
-  animation: node-float 7s ease-in-out infinite alternate;
+.orbit-node:nth-child(2) .orbit-dot::after { animation-delay: 1.1s; }
+.orbit-node:nth-child(3) .orbit-dot::after { animation-delay: 2.2s; }
+.orbit-node:nth-child(4) .orbit-dot::after { animation-delay: 3.1s; }
+.orbit-node:nth-child(5) .orbit-dot::after { animation-delay: 1.7s; }
+.orbit-node:nth-child(6) .orbit-dot::after { animation-delay: 2.7s; }
+.orbit-node:hover .orbit-dot,
+.orbit-node:focus-visible .orbit-dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 5px var(--surface-3), 0 0 24px var(--text);
 }
-.orbit-node-b {
-  animation-delay: -2s;
-}
-.orbit-node-c {
-  animation-delay: -4s;
-}
-.orbit-label text {
-  fill: var(--muted);
+.orbit-node-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 172px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--node-bg);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.orbit-node-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-node-count {
+  flex: none;
+  font-size: 7px;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  transition: color 0.18s ease;
+}
+.orbit-node:hover .orbit-node-count,
+.orbit-node:focus-visible .orbit-node-count {
+  color: var(--text);
+}
+.orbit-node:hover .orbit-node-label,
+.orbit-node:focus-visible .orbit-node-label {
+  color: var(--text);
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-strong);
+}
+.orbit-node-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  transform: translate(-50%, 5px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 190px;
+  max-width: 240px;
+  padding: 11px 13px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 14px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-soft), var(--glass-highlight);
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+.orbit-node:hover .orbit-node-tip,
+.orbit-node:focus-visible .orbit-node-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.orbit-pos-0 .orbit-node-tip,
+.orbit-pos-2 .orbit-node-tip {
+  left: auto;
+  right: -8px;
+  transform: translate(0, 5px);
+}
+.orbit-pos-0:hover .orbit-node-tip,
+.orbit-pos-0:focus-visible .orbit-node-tip,
+.orbit-pos-2:hover .orbit-node-tip,
+.orbit-pos-2:focus-visible .orbit-node-tip {
+  transform: translate(0, 0);
+}
+.orbit-pos-4 .orbit-node-tip {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+.orbit-tip-kicker {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.orbit-tip-title {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--text);
+}
+.orbit-tip-action {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .orbit-caption {
   position: relative;
@@ -1204,6 +1351,30 @@ html[data-theme="light"] .atlas-promo::before {
   color: var(--faint);
   text-transform: uppercase;
   white-space: nowrap;
+}
+.source-meter {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin: 0 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.source-meter::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 999px;
+}
+.source-meter::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--faint), var(--text));
+  border-radius: 999px;
+}
+.source-meter::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--faint), var(--text));
+  border-radius: 999px;
 }
 .source-title {
   font-size: 19px;
@@ -2512,6 +2683,10 @@ html[data-theme="light"] .atlas-hub {
 }
 
 /* Motion ----------------------------------------------------------------- */
+@keyframes node-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes view-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -2541,10 +2716,6 @@ html[data-theme="light"] .atlas-hub {
   0% { transform: scale(0.6); opacity: 0.6; }
   80%, 100% { transform: scale(1.9); opacity: 0; }
 }
-@keyframes node-float {
-  from { transform: translateY(-4px); }
-  to { transform: translateY(4px); }
-}
 @keyframes drift-a {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(-30px, 40px, 0) scale(1.08); }
@@ -2553,11 +2724,6 @@ html[data-theme="light"] .atlas-hub {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(36px, -30px, 0) scale(1.06); }
 }
-.orbit-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 /* Translucent fallback for browsers without backdrop-filter --------------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header-inner,
@@ -2858,6 +3024,23 @@ html[data-theme="light"] .atlas-hub {
   .orbit-frame {
     border-radius: 24px;
     padding: 50px 12px 0;
+  }
+  .orbit-node-label {
+    max-width: 118px;
+    gap: 4px;
+    padding: 2px 6px;
+    font-size: 7px;
+    letter-spacing: 0.05em;
+  }
+  .orbit-node-count {
+    font-size: 6.5px;
+  }
+  .orbit-pos-4,
+  .orbit-pos-5 {
+    display: none;
+  }
+  .orbit-node-tip {
+    display: none;
   }
   .instrument-head {
     top: 17px;

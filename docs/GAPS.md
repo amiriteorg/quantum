@@ -59,7 +59,9 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
   and the embedded Quantum web interface (`/`, allowlisted `/assets/{file}`, `/favicon.*`,
   `/site.webmanifest`, `/robots.txt`; monochrome glass dark/light themes; strict CSP +
   nosniff/referrer/permissions headers; self-hosted OFL fonts; no accounts/cookies/tracking;
-  keyboard shortcuts, reduced motion, responsive layout with a mobile bottom nav dock) and
+  keyboard shortcuts, reduced motion, responsive layout with a mobile bottom nav dock; live
+  interactive orbital index topology of the six largest sources with counts/tooltips/click-
+  through, plus coverage meters on source cards) and
   **The Underworld Atlas** (`?view=atlas`): five footnoted
   dossiers (scam call centres, counterfeit networks, pill mills, grey-market organ brokers,
   financial enablers), an SVG/HTML field map with live BM25 counts and latest Atlas reporting
