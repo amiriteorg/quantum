@@ -1,0 +1,87 @@
+# Quantum web interface + API behind the existing Coolify Traefik proxy (ultra).
+# The existing quantum-stremio addon keeps qntm.sh at the root; Quantum's UI and API are
+# mounted at https://qntm.sh/quantum/ through Traefik, with the /quantum prefix stripped
+# before the request reaches qntm.
+#
+# On the host:
+#   sudo mkdir -p /opt/quantum-web/data && sudo chown 10001:10001 /opt/quantum-web/data
+#   cd /opt/quantum-web/repo && sudo docker compose -f deploy/coolify-quantum-web.yml up -d --build
+#
+# The app publishes no host port; Traefik reaches it over the external "coolify" network.
+# Access logs are off because search URLs carry queries (same privacy stance as qntm.sh).
+name: quantum-web
+
+services:
+  quantum-web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: quantum-web:latest
+    container_name: quantum-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - coolify
+    volumes:
+      - /opt/quantum-web/data:/data
+    environment:
+      RUST_LOG: info
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_TRIM_THRESHOLD_: "131072"
+    command:
+      - "--data-dir"
+      - "/data"
+      - "serve"
+      - "--listen"
+      - "0.0.0.0:7010"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7010; printf \"GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \" 200 \"'"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      # /quantum without a trailing slash redirects to /quantum/ so relative assets resolve under the prefix.
+      traefik.http.routers.quantum-web-slash.rule: "Host(`qntm.sh`) && Path(`/quantum`)"
+      traefik.http.routers.quantum-web-slash.priority: "110"
+      traefik.http.routers.quantum-web-slash.entrypoints: https
+      traefik.http.routers.quantum-web-slash.tls: "true"
+      traefik.http.routers.quantum-web-slash.tls.certresolver: letsencrypt
+      traefik.http.routers.quantum-web-slash.service: quantum-web
+      traefik.http.routers.quantum-web-slash.middlewares: quantum-web-slash
+      traefik.http.routers.quantum-web-slash.observability.accesslogs: "false"
+      traefik.http.routers.quantum-web.rule: "Host(`qntm.sh`) && PathPrefix(`/quantum/`)"
+      traefik.http.routers.quantum-web.priority: "100"
+      traefik.http.routers.quantum-web.entrypoints: https
+      traefik.http.routers.quantum-web.tls: "true"
+      traefik.http.routers.quantum-web.tls.certresolver: letsencrypt
+      traefik.http.routers.quantum-web.service: quantum-web
+      traefik.http.routers.quantum-web.middlewares: quantum-web-strip,quantum-web-secure,quantum-web-compress,quantum-web-ratelimit
+      traefik.http.routers.quantum-web.observability.accesslogs: "false"
+      traefik.http.middlewares.quantum-web-slash.redirectregex.regex: "^https?://qntm[.]sh/quantum(.*)$"
+      traefik.http.middlewares.quantum-web-slash.redirectregex.replacement: "https://qntm.sh/quantum/$1"
+      traefik.http.middlewares.quantum-web-slash.redirectregex.permanent: "true"
+      traefik.http.middlewares.quantum-web-strip.stripprefix.prefixes: "/quantum"
+      traefik.http.middlewares.quantum-web-secure.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.quantum-web-secure.headers.stsIncludeSubdomains: "true"
+      traefik.http.middlewares.quantum-web-secure.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.quantum-web-secure.headers.frameDeny: "true"
+      traefik.http.middlewares.quantum-web-secure.headers.referrerPolicy: no-referrer
+      traefik.http.middlewares.quantum-web-compress.compress: "true"
+      traefik.http.middlewares.quantum-web-ratelimit.ratelimit.average: "60"
+      traefik.http.middlewares.quantum-web-ratelimit.ratelimit.burst: "120"
+      traefik.http.services.quantum-web.loadbalancer.server.port: "7010"
+
+networks:
+  coolify:
+    external: true

@@ -4,10 +4,11 @@ The Rust core for QNTM — one engine that finds content across torrents, Usenet
 public-domain archives and IPFS/Nostr networks, understands it, and organizes it privately,
 without accounts.
 
-**Current status: Phase 0 complete; Phase 1 crawler loop, seen-set queue, retention decay and 2,000-name generated parser corpus in place. A 49 h private gentle soak on ultra and retention-on-copy passed duration/queue/watchdog/throughput/retention checks, but the flat-memory gate failed (RSS +166% from warm-up) due to glibc per-thread malloc arenas; PR #4 caps arenas. The 24 h memory re-soak (2026-12-19 → 2026-12-20) kept RSS at 63.5 MiB versus 335.5 MiB in the first window, but only two samples were captured, so the ±10% flat-memory-after-warm-up gate is not verified; public cutover and `QNTM_CORE_URL` remain disabled. The Undernet (curated catalog, focused crawler, Tor-aware fetching, extraction, Tantivy/SQLite web index, API, CLI and an embedded web search interface with **The Underworld Atlas** editorial vertical) is implemented; a polite live crawl of 14 curated sources (906 indexed pages, including 445 Underworld Atlas reporting pages) is indexed locally, while live Tor fetching has not been run.** This repository is the new
+**Current status: Phase 0 complete; Phase 1 crawler loop, seen-set queue, retention decay and 2,000-name generated parser corpus in place. A 49 h private gentle soak on ultra and retention-on-copy passed duration/queue/watchdog/throughput/retention checks, but the flat-memory gate failed (RSS +166% from warm-up) due to glibc per-thread malloc arenas; PR #4 caps arenas. The 24 h memory re-soak (2026-12-19 → 2026-12-20) kept RSS at 63.5 MiB versus 335.5 MiB in the first window, but only two samples were captured, so the ±10% flat-memory-after-warm-up gate is not verified; public cutover and `QNTM_CORE_URL` remain disabled. The Undernet (curated catalog, focused crawler, Tor-aware fetching, extraction, Tantivy/SQLite web index, API, CLI and an embedded web search interface with **The Underworld Atlas** editorial vertical) is implemented; a polite live crawl of 14 curated sources (906 indexed pages, including 445 Underworld Atlas reporting pages) was deployed on ultra behind Traefik at **https://qntm.sh/quantum/** on 2026-12-21, while live Tor fetching has not been run.** This repository is the new
 `amiriteorg/quantum` workspace (the qntm-core codebase plus the Undernet work from qntm-core PR #5; see [ADR-0001](docs/decisions/0001-convergence-and-repo-layout.md)).
-It is additive: `amiriteorg/quantum-stremio` keeps serving qntm.sh unchanged while the core is
-built out. QNTM is intended for all content categories — film/TV, anime, 18+ video (strictly
+It is additive: `amiriteorg/quantum-stremio` still serves the existing addon at `qntm.sh` root
+(`/manifest.json`, `/:cfg/...`, `/configure`, `/app`, `/files`, `/health`) while the Quantum
+web/Atlas interface is mounted at `/quantum/`. QNTM is intended for all content categories — film/TV, anime, 18+ video (strictly
 opt-in and off by default everywhere), books/archives, forums/sites as content, file hosts and
 later music — with metadata-only indexing and no accounts. Everything not implemented is listed
 honestly in [docs/GAPS.md](docs/GAPS.md).
@@ -142,8 +143,15 @@ cargo run -p qntm-cli -- --data-dir ./data serve --listen 127.0.0.1:7010
 
 ## Deployment
 
-Private crawler/API image and compose live in [deploy/](deploy/); the private soak procedure,
-stats checks, retention-on-copy workflow and cutover gates are in
+The public Quantum web interface and API are live at **https://qntm.sh/quantum/** on `ultra`
+behind the existing Coolify Traefik proxy, with the `/quantum` prefix stripped by Traefik. The
+production compose is
+[`deploy/coolify-quantum-web.yml`](deploy/coolify-quantum-web.yml) (non-root container,
+`no-new-privileges`, no published host port, data under `/opt/quantum-web/data`, healthcheck,
+restart unless-stopped, rate limit and security headers). The existing quantum-stremio addon
+still owns `https://qntm.sh/` and its rollback path is untouched. Private crawler/API image and
+compose also live in [deploy/](deploy/); the private soak procedure, stats checks,
+retention-on-copy workflow, production deployment/rollback notes and cutover gates are in
 [docs/operations.md](docs/operations.md).
 
 ## Workspace

@@ -25,7 +25,8 @@ separate multi-network mission. See `README.md` for users and `.agents/README.md
 - `crates/qntm-cli` — `qntm` operator CLI (`resolve`, `search`, `stats`, `harvest`, `crawl`, `retention`, `serve`, `undernet crawl|search|stats|sources`).
 - `docs/decisions/` — ADRs (0001 convergence/layout, 0002 politeness, 0003 rollout, 0004 Undernet,
   0005 web interface, 0006 Underworld Atlas). `docs/screenshots/` — browser captures;
-  `deploy/quantum-web.yml` — single process web/API deployment.
+  `deploy/quantum-web.yml` — local single-process web/API deployment;
+  `deploy/coolify-quantum-web.yml` — production web/API behind Traefik on `qntm.sh/quantum/`.
 - `docs/mcp-tools.json` — MCP v0 tool contract (search, best_release, resolve_streams, play);
   `docs/openapi.json` references it via `x-mcp-tools`.
 - `docs/audit.md` — current quantum-stremio data flow; `docs/openapi.json` — API v0 schema;

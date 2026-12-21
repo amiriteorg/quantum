@@ -1,6 +1,6 @@
 # GAPS — honest status of qntm-core
 
-Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not verified because only two samples were captured, public cutover blocked; Undernet implemented, live gentle crawl of 14 curated sources / 906 pages indexed, Quantum web UI + The Underworld Atlas embedded and verified). Anything not listed as done here is not claimed in the README.
+Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not verified because only two samples were captured, public cutover blocked; Undernet implemented, live gentle crawl of 14 curated sources / 906 pages indexed, Quantum web UI + The Underworld Atlas embedded and deployed on ultra at https://qntm.sh/quantum/ with public browser/TLS/health and legacy addon smoke verification). Anything not listed as done here is not claimed in the README.
 
 ## Done and verified (Phase 0 + Phase 1 offline)
 
@@ -166,9 +166,11 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
 - **Quantum web UI gaps:** results need JavaScript (HTML shell is static with a no-JS API link);
   UI copy is English only; no service-worker/offline mode; no server-side result rendering/SEO
   for individual queries; no image proxy for source favicons; no browser-level screen-reader
-  audit on a physical AT device (Chromium keyboard/focus checks done); the public preview is a
-  local Mac mini process behind a Tailscale Funnel path, not yet a multi-replica production
-  service on `ultra`/Traefik; theme preference is browser-local only.
+  audit on a physical AT device (Chromium keyboard/focus checks done); production is a single
+  `quantum-web` container on `ultra` behind Traefik at `https://qntm.sh/quantum/` serving a
+  static 906-page index snapshot (no HA/multi-replica setup, and no scheduled crawl/refresh on
+  ultra yet; the index is refreshed by an operator); theme preference is browser-local only;
+  the local Mac mini tailnet preview remains a development convenience only.
 - **Underworld Atlas gaps:** topic-level cross-referencing only — **no structured named-entity
   resolution graph over leaked datasets** and no leaked/PII data ingested (intentional; would
   need a separate ADR with provenance, human review, defamation/PII controls); no automated
@@ -195,6 +197,8 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
 - No `unsafe` is present; dependency licenses are tracked through lockfile/Cargo metadata, but a
   third-party notices script has not been added yet.
 - CI workflow ran green on the Phase 0 refactor commit `d765e5c`; Phase 1 local `eng verify` evidence is recorded in `.agents/evidence/` (CI reruns on push).
-- The Undernet index is a local single-writer snapshot; production deploys need a crawl/refresh
-  schedule and backups of `undernet.sqlite` + `undernet-tantivy-v1/`. The preview deployment
-  relies on the Mac mini staying online and Tailscale Funnel path `/quantum/`.
+- The Undernet index is a single-writer snapshot; the `ultra` production deployment
+  (`/opt/quantum-web/data`, served at `https://qntm.sh/quantum/`) holds the 906-page snapshot
+  with a pre-deploy backup of `/opt/quantum` in `/opt/quantum-web/backups/`, but still needs a
+  scheduled crawl/refresh cadence and regular backups of `undernet.sqlite` +
+  `undernet-tantivy-v1/`. The Mac mini preview remains a development convenience only.

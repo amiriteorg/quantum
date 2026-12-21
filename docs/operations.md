@@ -132,6 +132,77 @@ Back up `/opt/qntm-core/data` (contains `store.sqlite`, `tantivy-v1/`, and if Un
 `undernet.sqlite` + `undernet-tantivy-v1/`) before schema changes, retention tests or cutover.
 The stores hold metadata plus bounded extracted web text; no keys or user config live there.
 
+## Production web/Atlas deployment on qntm.sh (ultra)
+
+Live since 2026-12-21: **https://qntm.sh/quantum/** (and `/quantum` → `/quantum/` redirect)
+is served by the `quantum-web` container built from `deploy/Dockerfile` and managed with
+[`deploy/coolify-quantum-web.yml`](../deploy/coolify-quantum-web.yml). Traefik (v3.7)
+matches `Host(qntm.sh) && PathPrefix(/quantum/)` at priority 100, strips the `/quantum`
+prefix, applies HSTS/nosniff/frame-deny/no-referrer headers, compression and a 60 req/s
+(120 burst) rate limit, and disables access logs for this router. The existing quantum-stremio
+addon keeps the root `Host(qntm.sh)` router at priority derived from its rule, and continues to
+serve `/manifest.json`, `/:cfg/...`, `/configure`, `/app`, `/files`, `/health` and its assets.
+
+Host layout and settings:
+
+- Repo copy: `/opt/quantum-web/repo` (deployed from `amiriteorg/quantum` `main`).
+- Data snapshot: `/opt/quantum-web/data` (owned by uid/gid `10001`; 906 pages, 14 sources,
+  445 Underworld Atlas pages at deploy time; copied from the reviewed gentle crawl — no crawler
+  runs on ultra yet, so this is a static snapshot until an operator refreshes it).
+- Container: `quantum-web` on the external `coolify` network, image `quantum-web:latest`,
+  non-root user `qntm` (uid 10001), `no-new-privileges:true`, no published host ports,
+  `restart: unless-stopped`, Docker service enabled, healthcheck hitting `/health` over the
+  container network. Command: `--data-dir /data serve --listen 0.0.0.0:7010`.
+- Pre-deploy backup of the existing addon data/config:
+  `/opt/quantum-web/backups/qntm-sh-pre-quantum-web-20261221T043122Z.tar.gz`
+  (`data/`, `deploy/coolify-quantum.yml`, `.env`, `.quantum-secret`; sha256
+  `5a81739d3219362088736a4302762782a14a72a3607c629bc037372058db7f22`). `/opt/quantum` was
+  not modified.
+
+Deploy or update the web/Atlas snapshot on ultra:
+
+```bash
+sudo mkdir -p /opt/quantum-web/data /opt/quantum-web/backups
+# Back up /opt/quantum first if this is a fresh host (see Public cutover / Backup below).
+cd /opt/quantum-web/repo
+sudo docker compose -f deploy/coolify-quantum-web.yml up -d --build
+sudo docker ps --filter name=quantum-web
+sudo docker inspect --format '{{.State.Health.Status}}' quantum-web
+curl -fsS https://qntm.sh/quantum/undernet/stats
+curl -fsS https://qntm.sh/health            # existing addon still healthy
+```
+
+To refresh the Undernet/Atlas index, stop `quantum-web`, ensure the reviewed catalog is
+available inside the container (for example copy `deploy/undernet/catalog.example.json` to
+`/opt/quantum-web/data/catalog.json`), run a gentle crawl against the mounted data, then start
+`quantum-web` again (one writer per index at a time):
+
+```bash
+sudo docker run --rm --network coolify \
+  -v /opt/quantum-web/data:/data \
+  quantum-web:latest --data-dir /data --politeness gentle \
+  undernet crawl --catalog /data/catalog.json --max-pages 2000 --seconds 1800
+```
+
+Rollback of just the web/Atlas layer:
+
+```bash
+cd /opt/quantum-web/repo
+sudo docker compose -f deploy/coolify-quantum-web.yml down
+# option 2: drop only its Traefik labels by stopping/removing quantum-web; /opt/quantum,
+# the quantum-stremio addon container and /opt/quantum/data remain untouched.
+```
+
+Verification performed after the 2026-12-21 deploy: `https://qntm.sh/quantum/` HTML/assets/API
+returned 200/301 as expected with a valid Let's Encrypt certificate for `qntm.sh` (TLS 1.3,
+expires 2027-03-11) and strict CSP/security headers; `http://qntm.sh/quantum` redirects to
+HTTPS and `/quantum` redirects to `/quantum/`; Chromium Playwright checks on the public URL
+passed home/search/load-more/Atlas/Atlas explore/sources/method/theme/mobile layout with zero
+console errors or overflow; `quantum-web` health was `healthy`; the legacy addon deep smoke
+passed 12/12 (`npm run smoke -- https://qntm.sh --deep --version 1.13.11`). Unverified/remaining:
+live Tor fetch, a scheduled crawler refresh on ultra, structured entity-resolution over leaked
+datasets, and a physical screen-reader audit (see `docs/GAPS.md`).
+
 ## Public cutover (only after both gates pass)
 
 1. Record soak and retention results in `docs/` (command, host, duration, counters, memory).

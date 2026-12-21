@@ -70,10 +70,10 @@ Consequences:
   required. Changing assets requires rebuilding `qntm` (the `?v=1` query is bumped on changes).
 - UI copy is English only; results need JavaScript; there is no service-worker offline mode
   or server-side rendering beyond the shell. These are recorded in `docs/GAPS.md`.
-- The deployed preview uses the local Mac mini data directory behind the existing public
-  Tailscale Funnel at `/quantum/`; the same compose/service can be deployed behind Traefik on
-  `ultra` later (`deploy/quantum-web.yml`). The Funnel mount leaves the existing root app
-  untouched.
+- The local preview uses the Mac mini data directory behind the Tailscale Funnel at
+  `/quantum/`; production is deployed on `ultra` behind the existing Coolify Traefik proxy at
+  **https://qntm.sh/quantum/** using `deploy/coolify-quantum-web.yml` (path route strips
+  `/quantum`, leaving the existing quantum-stremio addon at the root).
 
 Verification / rollback checks:
 
@@ -85,6 +85,8 @@ Verification / rollback checks:
 - Rollback: remove the `/`, `/assets/{file}`, favicon, manifest and robots routes from
   `qntm-api` and drop `src/web.rs` + `web/`; the JSON API and Undernet crawler are unaffected.
   At the deployment layer, remove the `/quantum` Funnel path / stop the `quantum-web` service.
-- Not verified in this change: live Tor crawl, production deploy on `ultra`/Traefik, browser
-  screen-reader pass on a physical AT device (focus order and ARIA were exercised in
-  Chromium).
+- Production deploy on `ultra`/Traefik at `https://qntm.sh/quantum/` was verified on
+  2026-12-21: TLS/headers/redirects, public Playwright UI/Atlas/search/mobile checks, container
+  health/hardening, and the existing addon deep smoke 12/12. Still not verified: live Tor
+  crawl, a scheduled crawl refresh, and a browser screen-reader pass on a physical AT device
+  (focus order and ARIA were exercised in Chromium).
