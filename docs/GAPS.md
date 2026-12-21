@@ -1,12 +1,14 @@
 # GAPS — honest status of qntm-core
 
-Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not verified because only two samples were captured, public cutover blocked; Undernet MVP implemented and tested offline). Anything not listed as done here is not claimed in the README.
+Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not verified because only two samples were captured, public cutover blocked; Undernet implemented, live gentle crawl of 14 curated sources / 906 pages indexed, Quantum web UI + The Underworld Atlas embedded and verified). Anything not listed as done here is not claimed in the README.
 
 ## Done and verified (Phase 0 + Phase 1 offline)
 
 - ADR-0001 (convergence, repo layout, omnid reuse via pinned git crates), ADR-0002 (politeness
-  budget + watchdog policy), ADR-0003 (private soak/retention rollout gates) and ADR-0004
-  (Undernet scope, catalog, Tor, extraction, index and guardrails) in `docs/decisions/`.
+  budget + watchdog policy), ADR-0003 (private soak/retention rollout gates), ADR-0004
+  (Undernet scope, catalog, Tor, extraction, index and guardrails), ADR-0005 (Quantum web
+  interface, design system, CSP and deployment) and ADR-0006 (Underworld Atlas vertical and
+  public-record guardrails) in `docs/decisions/`.
 - Phase 0 audit of the quantum-stremio data flow in `docs/audit.md`.
 - API v0 schema in `docs/openapi.json` (including `x-mcp-tools` reference and `/stats` crawl/index
   counters) and MCP v0 tool contract in `docs/mcp-tools.json` (`search`, `best_release`,
@@ -43,14 +45,28 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
   SQLite frontier + sources/pages (`undernet.sqlite` v1) + Tantivy BM25 search
   (`undernet-tantivy-v1/`) with kind/source/tag/lang/domain facets and snippets; fake-fetcher
   crawl tests (scope, robots, depth, feeds, Tor routing, retries, thin pages) and local HTTP
-  fetch/size-cap test; API `/quantum/search`, `/undernet/search|stats|sources` and CLI
+  fetch/size-cap test; API `/quantum/search`, `/undernet/search|stats|sources|facets` and CLI
   `undernet crawl|search|stats|sources`; example catalog `deploy/undernet/catalog.example.json`.
-  Live external crawling and live Tor SOCKS fetching are not yet run.
+  **Live external crawl verified 2026-12-21** on the curated sources in that catalog
+  (gentle budget, robots.txt + per-host pacing; **906 indexed pages across 14 sources** —
+  wiki, forum, zine, blog, archive and mailing-list kinds, including 445 Underworld Atlas
+  reporting pages from OCCRP/GI-TOC/ICIJ/UNODC; 0 robots blocks; Open Library had transient
+  network failures and Transparency International returned HTTP 403 so it is footnote-only).
+  Live Tor/onion fetch not yet run.
 - `qntm-api`: `/search`, `/stats` (index stats, crawl counters, DHT status, politeness budget),
   `/torznab?t=caps|search`, `/manifest.json`, Stremio catalog and stream routes (with
-  `/{cfg}/...` variants), plus `/health`, `/quantum/search` and `/undernet/search|stats|sources`;
-  tests use the real index via tower `oneshot`. Stream resolution is an explicit Phase 0 stub
-  (`EmptyStreamResolver` + response header `x-qntm-stage: phase0-stub`).
+  `/{cfg}/...` variants), plus `/health`, `/quantum/search`, `/undernet/search|stats|sources|facets`
+  and the embedded Quantum web interface (`/`, allowlisted `/assets/{file}`, `/favicon.*`,
+  `/site.webmanifest`, `/robots.txt`; dark/light themes; strict CSP + nosniff/referrer/permissions
+  headers; self-hosted OFL fonts; no accounts/cookies/tracking; keyboard shortcuts, reduced
+  motion, responsive layout) and **The Underworld Atlas** (`?view=atlas`): five footnoted
+  dossiers (scam call centres, counterfeit networks, pill mills, grey-market organ brokers,
+  financial enablers), an SVG/HTML field map with live BM25 counts and latest Atlas reporting
+  from the `underworld-atlas` tag over 445 indexed public-reporting pages (OCCRP, GI-TOC,
+  ICIJ, UNODC) plus external footnotes to Transparency International and official records. Tests use the real index via tower
+  `oneshot` and cover HTML, assets, headers, facets and OpenAPI; browser checks ran in Chromium.
+  Stream resolution is an explicit Phase 0 stub (`EmptyStreamResolver` + response header
+  `x-qntm-stage: phase0-stub`).
 - `qntm-parse`: first Rust parser (scene/P2P/anime/non-video classification, languages,
   HDR/audio/codec/group/season/episode) with 25 hand-checked corpus cases, 6 unit tests and a
   committed 2,000-name generated grammar-template corpus (`tests/fixtures/corpus-v1.tsv`,
@@ -137,15 +153,31 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
   availability layer, Trakt/Kodi import/export — not started.
 - **Phase 5 verticals:** books/public domain, music, IPFS/Nostr content, live/radio — not started;
   only the DHT acquisition path exists.
-- **Undernet live verification & gaps:** no live crawl of the example catalog has been run
-  (review each site's robots.txt/terms and disk budget first); no live Tor SOCKS5h fetch has been
-  exercised (unit tests cover `TorRequired` enforcement and proxy-scheme validation; onion routing
-  needs an operator-provided Tor proxy); no scheduled/incremental recrawl or change detection yet
-  (re-running `undernet crawl` refreshes pages); no cross-source duplicate detection; no
-  JavaScript rendering (static HTML/RSS/Atom/plain text only); no community curation editor/UI
-  or catalog signing (catalogs are reviewed JSON files); search/API routes are unauthenticated
-  operator endpoints like the rest of qntm-api; the pre-flight DNS private-address guard is
-  best-effort against rebinding; no large-scale crawl throughput/memory benchmark.
+- **Undernet live verification & gaps:** live external crawl of the 14 curated sources was
+  run on 2026-12-21 (906 pages, gentle pacing, robots honoured); no live Tor SOCKS5h fetch has
+  been exercised (unit tests cover `TorRequired` enforcement and proxy-scheme validation; onion
+  routing needs an operator-provided Tor proxy); no scheduled/incremental recrawl or change
+  detection yet (re-running `undernet crawl` refreshes pages); no cross-source duplicate
+  detection; no JavaScript rendering (static HTML/RSS/Atom/plain text only); no community
+  curation editor/UI or catalog signing (catalogs are reviewed JSON files); search/API routes
+  are unauthenticated operator endpoints like the rest of qntm-api; the pre-flight DNS
+  private-address guard is best-effort against rebinding; no large-scale crawl
+  throughput/memory benchmark.
+- **Quantum web UI gaps:** results need JavaScript (HTML shell is static with a no-JS API link);
+  UI copy is English only; no service-worker/offline mode; no server-side result rendering/SEO
+  for individual queries; no image proxy for source favicons; no browser-level screen-reader
+  audit on a physical AT device (Chromium keyboard/focus checks done); the public preview is a
+  local Mac mini process behind a Tailscale Funnel path, not yet a multi-replica production
+  service on `ultra`/Traefik; theme preference is browser-local only.
+- **Underworld Atlas gaps:** topic-level cross-referencing only — **no structured named-entity
+  resolution graph over leaked datasets** and no leaked/PII data ingested (intentional; would
+  need a separate ADR with provenance, human review, defamation/PII controls); no automated
+  real-time sanctions/watchlist ingestion or fact-checking; editorial dossier summaries are
+  static and must be reviewed as sources change/retract; Transparency International blocked
+  crawler fetches (HTTP 403) so it is an external footnote source rather than an indexed one
+  (445 Atlas reporting pages are indexed from OCCRP, GI-TOC, ICIJ and UNODC);
+  Atlas page counts are BM25 query totals (OR semantics), not confirmed incident counts; no
+  non-English Atlas sources.
 - **HTTP acquisition fetchers / omnid gateway reuse:** no Torznab/Newznab/tracker RSS/IPFS/IA
   fetcher crate in qntm-core yet; omnid's gateway/address parser is not wired in yet.
 - **Android/desktop/Kodi frontends:** not started.
@@ -163,3 +195,6 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
 - No `unsafe` is present; dependency licenses are tracked through lockfile/Cargo metadata, but a
   third-party notices script has not been added yet.
 - CI workflow ran green on the Phase 0 refactor commit `d765e5c`; Phase 1 local `eng verify` evidence is recorded in `.agents/evidence/` (CI reruns on push).
+- The Undernet index is a local single-writer snapshot; production deploys need a crawl/refresh
+  schedule and backups of `undernet.sqlite` + `undernet-tantivy-v1/`. The preview deployment
+  relies on the Mac mini staying online and Tailscale Funnel path `/quantum/`.

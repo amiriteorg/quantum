@@ -18,11 +18,14 @@ separate multi-network mission. See `README.md` for users and `.agents/README.md
 - `crates/qntm-undernet` — The Undernet: curated deep-web catalog, host-scoped robots/politeness
   crawler, direct/Tor SOCKS5h fetcher, bounded HTML/feed extraction, SQLite frontier + Tantivy
   web search.
-- `crates/qntm-api` — axum HTTP API v0 and Stremio/Torznab/Undernet endpoints (`/quantum/search`,
-  `/undernet/search|stats|sources`); `StreamResolver` seam (Phase 0 stub labelled
-  `x-qntm-stage: phase0-stub`).
+- `crates/qntm-api` — axum HTTP API v0, Stremio/Torznab/Undernet endpoints
+  (`/quantum/search`, `/undernet/search|stats|sources|facets`) and the embedded Quantum web UI
+  including The Underworld Atlas vertical (`src/web.rs`, `web/`, strict CSP, self-hosted OFL
+  fonts); `StreamResolver` seam (Phase 0 stub labelled `x-qntm-stage: phase0-stub`).
 - `crates/qntm-cli` — `qntm` operator CLI (`resolve`, `search`, `stats`, `harvest`, `crawl`, `retention`, `serve`, `undernet crawl|search|stats|sources`).
-- `docs/decisions/` — ADRs (0001 convergence/layout, 0002 politeness, 0003 rollout, 0004 Undernet).
+- `docs/decisions/` — ADRs (0001 convergence/layout, 0002 politeness, 0003 rollout, 0004 Undernet,
+  0005 web interface, 0006 Underworld Atlas). `docs/screenshots/` — browser captures;
+  `deploy/quantum-web.yml` — single process web/API deployment.
 - `docs/mcp-tools.json` — MCP v0 tool contract (search, best_release, resolve_streams, play);
   `docs/openapi.json` references it via `x-mcp-tools`.
 - `docs/audit.md` — current quantum-stremio data flow; `docs/openapi.json` — API v0 schema;
@@ -75,8 +78,9 @@ unrun check is reported as unverified, never as pass.
 
 - HTTP API v0 is frozen in `docs/openapi.json` (`/search`, `/streams/{mediaType}/{id}`, `/torznab`,
   `/stats`, `/manifest.json`, Stremio catalog/stream routes, `/{cfg}/...` variants, plus
-  `/quantum/search` and `/undernet/search|stats|sources`). Breaking changes require an ADR +
-  version bump and a frontend fixture check.
+  `/quantum/search`, `/undernet/search|stats|sources|facets`, and the embedded web UI at `/`
+  with allowlisted `assets/`). Breaking changes require an ADR + version bump and a frontend
+  fixture check.
 - `qntm-dht`'s `Sampler`/`MetadataFetcher` traits and `qntm-index`'s `TorrentInput`/`SearchQuery`/
   `SearchHit` shapes are crate contracts consumed by `qntm-api` and `qntm-cli`.
 - Stremio stream entries must never contain both `title` and `description` (duplicate-alias

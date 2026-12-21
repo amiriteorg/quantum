@@ -24,6 +24,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tracing::warn;
 
+mod web;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StreamEntry {
     pub name: String,
@@ -128,12 +130,19 @@ pub async fn serve(listener: tokio::net::TcpListener, state: ApiState) -> std::i
 
 pub fn router(state: ApiState) -> Router {
     Router::new()
+        .route("/", get(web::index))
+        .route("/assets/{file}", get(web::asset))
+        .route("/favicon.svg", get(web::favicon_svg))
+        .route("/favicon.ico", get(web::favicon_ico))
+        .route("/site.webmanifest", get(web::manifest))
+        .route("/robots.txt", get(web::robots))
         .route("/health", get(health))
         .route("/search", get(search))
         .route("/quantum/search", get(quantum_search))
         .route("/undernet/search", get(undernet_search))
         .route("/undernet/stats", get(undernet_stats))
         .route("/undernet/sources", get(undernet_sources))
+        .route("/undernet/facets", get(undernet_facets))
         .route("/streams/{media_type}/{id}", get(streams_new))
         .route("/torznab", get(torznab))
         .route("/stats", get(stats))
@@ -296,6 +305,19 @@ async fn undernet_sources(State(state): State<ApiState>) -> Response {
         Err(error) => {
             warn!(%error, "undernet sources failed");
             json_error(StatusCode::INTERNAL_SERVER_ERROR, "undernet sources failed")
+        }
+    }
+}
+
+async fn undernet_facets(State(state): State<ApiState>) -> Response {
+    let Some(web) = state.web.as_ref() else {
+        return json_error(StatusCode::NOT_FOUND, "Undernet index is not attached");
+    };
+    match web.facets() {
+        Ok(facets) => Json(json!({ "facets": facets })).into_response(),
+        Err(error) => {
+            warn!(%error, "undernet facets failed");
+            json_error(StatusCode::INTERNAL_SERVER_ERROR, "undernet facets failed")
         }
     }
 }
@@ -703,6 +725,16 @@ mod tests {
         let sources: Value = serde_json::from_str(&body_text(sources).await).unwrap();
         assert_eq!(sources["sources"][0]["id"], "wiki");
 
+        let facets = app
+            .clone()
+            .oneshot(axum::http::Request::builder().uri("/undernet/facets").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let facets: Value = serde_json::from_str(&body_text(facets).await).unwrap();
+        assert_eq!(facets["facets"]["kinds"][0]["value"], "wiki");
+        assert_eq!(facets["facets"]["kinds"][0]["count"], 1);
+        assert_eq!(facets["facets"]["tags"].as_array().unwrap().len(), 2);
+
         let unified = app
             .oneshot(axum::http::Request::builder().uri("/quantum/search?q=zines").body(Body::empty()).unwrap())
             .await
@@ -786,12 +818,74 @@ mod tests {
         assert_eq!(prefixed_body["streams"], json!([]));
     }
 
+    #[tokio::test]
+    async fn web_interface_assets_and_security_headers_work() {
+        let (_dir, state) = fixture_state();
+        let app = router(state);
+        let get = |uri: &'static str| {
+            let app = app.clone();
+            async move { app.oneshot(axum::http::Request::builder().uri(uri).body(Body::empty()).unwrap()).await.unwrap() }
+        };
+
+        let html = get("/").await;
+        assert_eq!(html.status(), StatusCode::OK);
+        assert_eq!(html.headers().get(header::CONTENT_TYPE).unwrap(), "text/html; charset=utf-8");
+        let csp = html.headers().get("content-security-policy").unwrap().to_str().unwrap();
+        assert!(csp.contains("default-src 'self'"));
+        assert!(csp.contains("frame-ancestors 'none'"));
+        assert_eq!(html.headers().get("x-content-type-options").unwrap(), "nosniff");
+        let body = body_text(html).await;
+        assert!(body.contains("Quantum"));
+        assert!(body.contains("id=\"search-form\""));
+        assert!(body.contains("assets/app.js"));
+        assert!(body.contains("aria-live=\"polite\""));
+        assert!(body.contains("The Underworld Atlas"));
+        assert!(body.contains("id=\"view-atlas\""));
+
+        let css = get("/assets/styles.css").await;
+        assert_eq!(css.status(), StatusCode::OK);
+        assert_eq!(css.headers().get(header::CONTENT_TYPE).unwrap(), "text/css; charset=utf-8");
+        assert!(body_text(css).await.contains("Instrument Serif"));
+
+        let js = get("/assets/app.js").await;
+        assert_eq!(js.status(), StatusCode::OK);
+        assert_eq!(js.headers().get(header::CONTENT_TYPE).unwrap(), "text/javascript; charset=utf-8");
+        let js_body = body_text(js).await;
+        assert!(js_body.contains("undernet/search"));
+        assert!(js_body.contains("undernet/facets"));
+        assert!(js_body.contains("underworld-atlas"));
+
+        let font = get("/assets/manrope.woff2").await;
+        assert_eq!(font.status(), StatusCode::OK);
+        assert_eq!(font.headers().get(header::CONTENT_TYPE).unwrap(), "font/woff2");
+        assert!(to_bytes(font.into_body(), usize::MAX).await.unwrap().len() > 10_000);
+
+        let icon = get("/favicon.svg").await;
+        assert_eq!(icon.status(), StatusCode::OK);
+        assert_eq!(icon.headers().get(header::CONTENT_TYPE).unwrap(), "image/svg+xml");
+        assert_eq!(get("/favicon.ico").await.status(), StatusCode::OK);
+        assert_eq!(get("/site.webmanifest").await.status(), StatusCode::OK);
+        assert_eq!(get("/robots.txt").await.status(), StatusCode::OK);
+        assert_eq!(get("/assets/not-a-real-file.css").await.status(), StatusCode::NOT_FOUND);
+    }
+
     #[test]
     fn openapi_schema_is_committed_and_covers_v0_paths() {
         let schema: Value = serde_json::from_str(include_str!("../../../docs/openapi.json")).unwrap();
         assert_eq!(schema["openapi"], "3.1.0");
         let paths = schema["paths"].as_object().unwrap();
-        for path in ["/search", "/streams/{mediaType}/{id}", "/torznab", "/stats", "/manifest.json"] {
+        for path in [
+            "/search",
+            "/streams/{mediaType}/{id}",
+            "/torznab",
+            "/stats",
+            "/manifest.json",
+            "/quantum/search",
+            "/undernet/search",
+            "/undernet/stats",
+            "/undernet/sources",
+            "/undernet/facets",
+        ] {
             assert!(paths.contains_key(path), "missing OpenAPI path {path}");
         }
         let tools: &Vec<Value> = schema["x-mcp-tools"]["tools"].as_array().unwrap();

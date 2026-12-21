@@ -4,7 +4,7 @@ The Rust core for QNTM — one engine that finds content across torrents, Usenet
 public-domain archives and IPFS/Nostr networks, understands it, and organizes it privately,
 without accounts.
 
-**Current status: Phase 0 complete; Phase 1 crawler loop, seen-set queue, retention decay and 2,000-name generated parser corpus in place. A 49 h private gentle soak on ultra and retention-on-copy passed duration/queue/watchdog/throughput/retention checks, but the flat-memory gate failed (RSS +166% from warm-up) due to glibc per-thread malloc arenas; PR #4 caps arenas. The 24 h memory re-soak (2026-12-19 → 2026-12-20) kept RSS at 63.5 MiB versus 335.5 MiB in the first window, but only two samples were captured, so the ±10% flat-memory-after-warm-up gate is not verified; public cutover and `QNTM_CORE_URL` remain disabled. The Undernet MVP (curated catalog, focused crawler, Tor-aware fetching, extraction, Tantivy/SQLite web index, API and CLI) is implemented and tested offline; a live external/Tor crawl has not been run yet.** This repository is the new
+**Current status: Phase 0 complete; Phase 1 crawler loop, seen-set queue, retention decay and 2,000-name generated parser corpus in place. A 49 h private gentle soak on ultra and retention-on-copy passed duration/queue/watchdog/throughput/retention checks, but the flat-memory gate failed (RSS +166% from warm-up) due to glibc per-thread malloc arenas; PR #4 caps arenas. The 24 h memory re-soak (2026-12-19 → 2026-12-20) kept RSS at 63.5 MiB versus 335.5 MiB in the first window, but only two samples were captured, so the ±10% flat-memory-after-warm-up gate is not verified; public cutover and `QNTM_CORE_URL` remain disabled. The Undernet (curated catalog, focused crawler, Tor-aware fetching, extraction, Tantivy/SQLite web index, API, CLI and an embedded web search interface with **The Underworld Atlas** editorial vertical) is implemented; a polite live crawl of 14 curated sources (906 indexed pages, including 445 Underworld Atlas reporting pages) is indexed locally, while live Tor fetching has not been run.** This repository is the new
 `amiriteorg/quantum` workspace (the qntm-core codebase plus the Undernet work from qntm-core PR #5; see [ADR-0001](docs/decisions/0001-convergence-and-repo-layout.md)).
 It is additive: `amiriteorg/quantum-stremio` keeps serving qntm.sh unchanged while the core is
 built out. QNTM is intended for all content categories — film/TV, anime, 18+ video (strictly
@@ -21,8 +21,8 @@ honestly in [docs/GAPS.md](docs/GAPS.md).
 | `qntm-match` | `Catalog` trait and deterministic candidate matcher with evidence/confidence | unit tests; TMDB/AniList adapters are a gap |
 | `qntm-index` | Tantivy full-text/file-name search + SQLite relations, schema v2 seen-set priority queue and retention decay (active → cold → forgotten), forward-only v1→v2 migration | round-trip, replacement, persistence, filter, queue/retry/aging, retention and migration tests |
 | `qntm-crawl` | Phase 1 crawler loop: bloom pre-check + SQLite seen-set queue, bounded BEP 9 fetches, exponential retry, watchdog throttle wiring, graceful shutdown/recovery, periodic retention and seeder re-check | offline tests + 49 h private soak on ultra (8,421 releases / 655,230 files; 0 restarts, 0 watchdog pauses, queue capped at 1M); flat-memory gate open |
-| `qntm-undernet` | The Undernet: curated catalog (`qntm-undernet-catalog/v1`), focused host-scoped crawler, robots.txt + per-host pacing, direct/Tor SOCKS5h fetcher, bounded HTML/RSS/Atom/plain-text extraction, resumable SQLite frontier + Tantivy web search with facets/snippets | unit + fake-fetcher crawl + local HTTP fetch + API/CLI tests; live external/Tor crawl not yet run |
-| `qntm-api` | API v0: `/search`, `/streams/{type}/{id}` (explicit stub), `/torznab` caps/search, `/stats` (index + crawl counters), `/quantum/search`, `/undernet/search|stats|sources`, Stremio manifest/catalog/stream routes, `/{cfg}/...` variants | axum + tower tests against a real index; schema in [docs/openapi.json](docs/openapi.json) |
+| `qntm-undernet` | The Undernet: curated catalog (`qntm-undernet-catalog/v1`), focused host-scoped crawler, robots.txt + per-host pacing, direct/Tor SOCKS5h fetcher, bounded HTML/RSS/Atom/plain-text extraction, resumable SQLite frontier + Tantivy web search with facets/snippets | unit + fake-fetcher crawl + local HTTP fetch + API/CLI tests; live polite crawl of 14 curated sources (906 pages, 0 robots blocks); live Tor fetch not yet run |
+| `qntm-api` | API v0 + embedded Quantum web UI: `/` (home/results/atlas/sources/method, dark+light, strict CSP), `/assets/{file}`, `/search`, `/streams/{type}/{id}` (explicit stub), `/torznab` caps/search, `/stats`, `/quantum/search`, `/undernet/search|stats|sources|facets`, Stremio manifest/catalog/stream routes, `/{cfg}/...` variants | axum + tower tests for API and web assets/security headers; OpenAPI schema in [docs/openapi.json](docs/openapi.json); Playwright checks in this session |
 | `qntm-cli` | `resolve`, `search`, `stats`, `harvest`, `crawl`, `retention`, `serve`, `undernet crawl|search|stats|sources` | offline pipeline test + ignored live spike test; CLI catalog/stats smoke |
 
 `unsafe` is not allowed anywhere in this workspace. Indexes store metadata only — info hashes,
@@ -102,9 +102,43 @@ honors robots.txt (including `Crawl-delay`, failing closed on unreachable robots
 size/time/concurrency/retries and exposes only extracted text, titles, tags, links and snippets
 in the web index (`undernet.sqlite` + `undernet-tantivy-v1/`). The API exposes `/quantum/search`
 (torrents + web), `/undernet/search`, `/undernet/stats` and `/undernet/sources` when the index is
-attached. See [ADR-0004](docs/decisions/0004-undernet.md), [docs/openapi.json](docs/openapi.json)
-and [docs/operations.md](docs/operations.md). Live external crawling and live Tor fetching are
-not yet verified (see [docs/GAPS.md](docs/GAPS.md)).
+attached. A live gentle-budget crawl of the curated sources in
+[`catalog.example.json`](deploy/undernet/catalog.example.json) ran on 2026-12-21 (**906 indexed
+pages across 14 sources**: forums, a web-preservation wiki, zines, public-domain book archives,
+Debian list overviews, investigative journalism and OSINT research) with robots.txt and
+per-host pacing enforced. Live Tor/onion fetching has not been exercised yet. See
+[ADR-0004](docs/decisions/0004-undernet.md), [docs/openapi.json](docs/openapi.json) and
+[docs/operations.md](docs/operations.md).
+
+## Quantum web interface
+
+The search interface is embedded in the API binary and served at `/` (and works under a reverse
+proxy path such as `/quantum/`): a warm editorial dark/light design with self-hosted fonts
+(Instrument Serif, Manrope, JetBrains Mono; OFL), an orbital index visual, BM25 search with
+faceted filtering, highlighted snippets, keyboard shortcuts, sources directory and method page.
+Assets are same-origin under a strict CSP; no accounts, cookies, tracking or external font
+requests. See [ADR-0005](docs/decisions/0005-quantum-web-ui.md) and
+[docs/operations.md](docs/operations.md).
+
+![Quantum home page](docs/screenshots/quantum-home-dark.png)
+
+### The Underworld Atlas
+
+`?view=atlas` adds a footnoted OSINT field guide to the shadow economy: scam call centres,
+counterfeit networks, pill mills, grey-market organ brokers and the financial plumbing behind
+them. Five dossiers cite public reporting from OCCRP, GI-TOC, ICIJ and UNODC (445 indexed
+reporting pages, with Transparency International and official records as external footnotes);
+an interactive field map links the clusters and shows live page counts from the
+`underworld-atlas` tag. **Public record, not a how-to:** no leaked personal data is ingested,
+no marketplace or referral links are published, claims are attributed to linked sources, and a
+map is not an accusation. See [ADR-0006](docs/decisions/0006-underworld-atlas.md).
+
+![The Underworld Atlas](docs/screenshots/quantum-atlas-dark.png)
+
+```bash
+cargo run -p qntm-cli -- --data-dir ./data serve --listen 127.0.0.1:7010
+# open http://127.0.0.1:7010/
+```
 
 ## Deployment
 
@@ -122,7 +156,7 @@ crates/
   qntm-index/  Tantivy + SQLite release index, routes, seen-set queue, retention
   qntm-crawl/  Phase 1 crawler loop (sampler -> seen-set -> fetcher -> index)
   qntm-undernet/  curated catalog, focused crawler, Tor-aware fetcher, extractor, web index
-  qntm-api/    HTTP API v0 + Stremio/Torznab/Undernet endpoints
+  qntm-api/    HTTP API v0 + Stremio/Torznab/Undernet endpoints + embedded web UI
   qntm-cli/    qntm operator CLI
 docs/
   audit.md                current quantum-stremio data flow
@@ -130,6 +164,9 @@ docs/
   decisions/0002-...      politeness budget and enforcement
   decisions/0003-...      rollout, soak and public cutover gates
   decisions/0004-...      Undernet scope, catalog, Tor, extraction, index and guardrails
+  decisions/0005-...      Quantum web interface, design system, CSP and deployment
+  decisions/0006-...      The Underworld Atlas OSINT vertical and public-record guardrails
+  screenshots/            Playwright captures of the web interface
   openapi.json            API v0 schema (with MCP tool list reference)
   mcp-tools.json          MCP v0 tool contract (search, best_release, resolve_streams, play)
   GAPS.md                 what is not implemented yet
@@ -156,8 +193,9 @@ cargo run -p qntm-cli -- retention --min-seeders 1 --cold-after-days 30 --forget
 # Undernet (curated deep-web crawl/search; see section above):
 cargo run -p qntm-cli -- undernet sources --catalog deploy/undernet/catalog.example.json
 cargo run -p qntm-cli -- undernet search "zines" --limit 10
-# API v0 (also serves /undernet/* and /quantum/search when an Undernet index exists):
-cargo run -p qntm-cli -- serve --listen 127.0.0.1:7010
+# API v0 + embedded web interface (also serves /undernet/* and /quantum/search):
+cargo run -p qntm-cli -- --data-dir ./data serve --listen 127.0.0.1:7010
+# open http://127.0.0.1:7010/
 ```
 
 Politeness presets: `--politeness gentle` (default; 20 packets/s, 8 concurrent BEP 9 fetches),
@@ -186,6 +224,12 @@ Engineering gate (Invincible kit):
   `tor: true` sources. The web index stores bounded extracted text/snippets and links — never raw
   pages, media or downloads, and never credentials/cookies. Hosts that disallow crawling (for
   example FileJoker) and illegal/dark-web marketplaces are out of scope. See ADR-0004.
+- **A quiet interface:** the web UI keeps no accounts, cookies or analytics; theme preference is
+  local to the browser; search results link to the origin; page text is never injected as HTML.
+  See ADR-0005.
+- **The Underworld Atlas:** an editorial vertical over public reporting and official records;
+  no leaked personal data or PII, no marketplaces/referrals/operational guidance, footnoted
+  claims and human-readable scope. See ADR-0006.
 - **18+ strictly opt-in:** adult content is off by default in every frontend, behind explicit age
   confirmation; a leak into default results is treated as a release blocker.
 - **Rollout gates (ADR-0003):** crawler runs privately on `ultra`/`optimus` first; public

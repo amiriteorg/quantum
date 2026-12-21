@@ -1,6 +1,7 @@
 //! Persistent Undernet index: SQLite for curated sources, pages and the resumable crawl queue;
 //! Tantivy for fast BM25 full-text search with snippets and exact facet filters.
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Mutex;
 use std::time::Instant;
@@ -138,6 +139,21 @@ pub struct WebSearchResults {
     pub hits: Vec<WebSearchHit>,
     pub total: usize,
     pub took_ms: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FacetCount {
+    pub value: String,
+    pub count: u64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WebFacets {
+    pub kinds: Vec<FacetCount>,
+    pub sources: Vec<FacetCount>,
+    pub tags: Vec<FacetCount>,
+    pub domains: Vec<FacetCount>,
+    pub languages: Vec<FacetCount>,
 }
 
 #[derive(Clone, Copy)]
@@ -516,6 +532,46 @@ impl WebIndex {
         })
     }
 
+    /// Distinct facet counts over indexed pages (kind, source, tag, domain, language) for UI
+    /// filtering. Tag counts are aggregated from the JSON arrays stored with each page.
+    pub fn facets(&self) -> Result<WebFacets> {
+        let conn = self.conn.lock().unwrap_or_else(|poison| poison.into_inner());
+        let count_column = |column: &str| -> Result<Vec<FacetCount>> {
+            let sql = format!(
+                "SELECT {column}, COUNT(*) FROM web_pages WHERE {column} IS NOT NULL AND {column} <> '' \
+                 GROUP BY {column} ORDER BY COUNT(*) DESC, {column} ASC"
+            );
+            let mut stmt = conn.prepare(&sql)?;
+            let rows = stmt.query_map([], |row| {
+                Ok(FacetCount { value: row.get(0)?, count: row.get::<_, i64>(1)?.max(0) as u64 })
+            })?;
+            rows.collect::<std::result::Result<Vec<_>, _>>().map_err(Into::into)
+        };
+        let kinds = count_column("kind")?;
+        let sources = count_column("source_id")?;
+        let domains = count_column("domain")?;
+        let languages = count_column("lang")?;
+        let mut tag_counts: HashMap<String, u64> = HashMap::new();
+        let mut stmt = conn.prepare("SELECT tags FROM web_pages")?;
+        let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
+        for row in rows {
+            let raw = row?;
+            if let Ok(tags) = serde_json::from_str::<Vec<String>>(&raw) {
+                for tag in tags {
+                    let tag = tag.trim().to_ascii_lowercase();
+                    if !tag.is_empty() {
+                        *tag_counts.entry(tag).or_insert(0) += 1;
+                    }
+                }
+            }
+        }
+        let mut tags: Vec<FacetCount> =
+            tag_counts.into_iter().map(|(value, count)| FacetCount { value, count }).collect();
+        tags.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.value.cmp(&b.value)));
+        tags.truncate(80);
+        Ok(WebFacets { kinds, sources, tags, domains, languages })
+    }
+
     pub fn search(&self, query: &WebSearchQuery) -> Result<WebSearchResults> {
         let started = Instant::now();
         let limit = query.limit.clamp(1, MAX_SEARCH_LIMIT);
@@ -693,6 +749,17 @@ mod tests {
         assert_eq!(stats.pages, 2);
         assert_eq!(stats.sources, 1);
         assert_eq!(stats.tantivy_docs, 2);
+        let facets = index.facets().unwrap();
+        assert_eq!(
+            facets.kinds.iter().map(|f| (f.value.as_str(), f.count)).collect::<Vec<_>>(),
+            vec![("forum", 1), ("wiki", 1)]
+        );
+        assert_eq!(facets.sources, vec![FacetCount { value: "example".into(), count: 2 }]);
+        assert_eq!(
+            facets.tags.iter().find(|f| f.value == "zines"),
+            Some(&FacetCount { value: "zines".into(), count: 1 })
+        );
+        assert_eq!(facets.languages, vec![FacetCount { value: "en".into(), count: 2 }]);
     }
 
     #[test]

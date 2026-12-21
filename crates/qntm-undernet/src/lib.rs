@@ -16,4 +16,6 @@ pub use catalog::{CATALOG_SCHEMA, Catalog, CatalogError, Scope, Source, canonica
 pub use crawl::{CrawlConfig, CrawlError, CrawlPreset, CrawlReport, http_fetcher, run_crawl};
 pub use extract::{ParsedPage, extract_feed_links, extract_html, plain_text_page};
 pub use fetch::{FetchError, Fetched, Fetcher, HttpFetcher, HttpFetcherConfig};
-pub use index::{WebIndex, WebIndexStats, WebPage, WebSearchHit, WebSearchQuery, WebSearchResults};
+pub use index::{
+    FacetCount, WebFacets, WebIndex, WebIndexStats, WebPage, WebSearchHit, WebSearchQuery, WebSearchResults,
+};

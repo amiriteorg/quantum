@@ -1,0 +1,32 @@
+# Quantum web interface + API (single process, embedded UI).
+# Build from the repository root: docker compose -f deploy/quantum-web.yml up -d --build
+# Data directory is read-write because qntm serve opens the SQLite/Tantivy indexes; keep the
+# crawler separate (one writer per index at a time).
+name: quantum
+services:
+  quantum-web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: quantum:latest
+    container_name: quantum-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "127.0.0.1:${QUANTUM_PORT:-7020}:7010"
+    volumes:
+      - "${QUANTUM_DATA_DIR:-../data}:/data"
+    environment:
+      RUST_LOG: info
+    command:
+      - "--data-dir"
+      - "/data"
+      - "serve"
+      - "--listen"
+      - "0.0.0.0:7010"

@@ -2,60 +2,411 @@
   "schema": "qntm-undernet-catalog/v1",
   "sources": [
     {
-      "id": "textfiles",
-      "name": "textfiles.com",
-      "home": "https://textfiles.com/",
-      "kind": "archive",
-      "tags": ["bbs", "zines", "archive"],
-      "lang": "en",
-      "max_depth": 2,
-      "max_pages": 100,
-      "notes": "Jason Scott's archive of BBS-era text files, zines and documents. Review robots.txt before running."
-    },
-    {
-      "id": "fanlore",
-      "name": "Fanlore",
-      "home": "https://fanlore.org/",
+      "id": "archiveteam-wiki",
+      "name": "ArchiveTeam Wiki",
+      "home": "https://wiki.archiveteam.org/",
       "kind": "wiki",
-      "tags": ["fan-wiki", "fandom"],
+      "tags": [
+        "wiki",
+        "web-preservation",
+        "archive"
+      ],
       "lang": "en",
+      "include": [
+        "^https://wiki\\.archiveteam\\.org/index\\.php/[^?]+$"
+      ],
+      "exclude": [
+        "(Special:|User:|Archiveteam:|Talk:|File:|action=|printable=|oldid=)"
+      ],
       "max_depth": 2,
-      "max_pages": 200,
-      "notes": "Community fan-wiki about fanworks, zines and fandom history."
+      "max_pages": 110,
+      "notes": "A community field guide to web preservation: site rescues, digital archives and the volunteers who keep the record alive."
     },
     {
-      "id": "lists-gnu",
-      "name": "GNU mailing-list archives",
-      "home": "https://lists.gnu.org/",
-      "kind": "mailing-list",
-      "tags": ["mailing-list", "free-software", "archive"],
-      "lang": "en",
-      "max_depth": 2,
-      "max_pages": 100,
-      "notes": "Public mailing-list archives; useful for focused deep-web search examples."
-    },
-    {
-      "id": "archive-zines",
-      "name": "Internet Archive — Zines",
-      "home": "https://archive.org/details/zines",
-      "kind": "archive",
-      "tags": ["zines", "public-domain", "archive"],
-      "lang": "en",
-      "include": ["^https://archive\\.org/details/"],
-      "max_depth": 1,
-      "max_pages": 100,
-      "notes": "Curated zine collection on the Internet Archive; scope limited to details pages."
-    },
-    {
-      "id": "rpgnet-forum",
-      "name": "RPGnet Forums",
-      "home": "https://forum.rpg.net/",
+      "id": "rust-forum",
+      "name": "Rust Users Forum",
+      "home": "https://users.rust-lang.org/",
       "kind": "forum",
-      "tags": ["forum", "rpg", "community"],
+      "tags": [
+        "forum",
+        "rust",
+        "programming",
+        "community"
+      ],
       "lang": "en",
+      "include": [
+        "^https://users\\.rust-lang\\.org/(t/|c/)"
+      ],
+      "exclude": [
+        "/(admin|auth|email|session|user-api-key|badges|my|search|g|u|raw)/",
+        "\\.rss$"
+      ],
+      "max_depth": 2,
+      "max_pages": 110,
+      "notes": "Questions, RFCs and long threads from the Rust programming language community."
+    },
+    {
+      "id": "python-forum",
+      "name": "Python Discussions",
+      "home": "https://discuss.python.org/",
+      "kind": "forum",
+      "tags": [
+        "forum",
+        "python",
+        "programming",
+        "community"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://discuss\\.python\\.org/(t/|c/)"
+      ],
+      "exclude": [
+        "/(admin|auth|email|session|user-api-key|badges|my|search|g|u|raw)/",
+        "\\.rss$"
+      ],
+      "max_depth": 2,
+      "max_pages": 90,
+      "notes": "The Python community\u2019s long-form discussion space: async, packaging, typing, and everything in between."
+    },
+    {
+      "id": "zine-library",
+      "name": "Zine Library",
+      "home": "https://zinelibrary.info/",
+      "kind": "zine",
+      "tags": [
+        "zines",
+        "small-press",
+        "library",
+        "diy"
+      ],
+      "lang": "en",
+      "exclude": [
+        "/(favicon|styles|assets|site\\.webmanifest)"
+      ],
+      "max_depth": 2,
+      "max_pages": 110,
+      "notes": "A field guide to small-press and photocopied zines: folds, formats, distros and the art of collecting them."
+    },
+    {
+      "id": "stolen-sharpie",
+      "name": "Stolen Sharpie Revolution",
+      "home": "https://www.stolensharpierevolution.org/",
+      "kind": "blog",
+      "tags": [
+        "zines",
+        "diy",
+        "blog",
+        "zine-culture"
+      ],
+      "lang": "en",
+      "exclude": [
+        "/(wp-content|wp-json|wp-admin|feed|comments/feed|xmlrpc\\.php|submit-|events?)"
+      ],
+      "max_depth": 2,
+      "max_pages": 90,
+      "notes": "A long-running DIY resource for zines and zine culture \u2014 distros, events and International Zine Month."
+    },
+    {
+      "id": "project-gutenberg",
+      "name": "Project Gutenberg",
+      "home": "https://www.gutenberg.org/",
+      "kind": "archive",
+      "tags": [
+        "books",
+        "public-domain",
+        "literature",
+        "archive"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://www\\.gutenberg\\.org/ebooks/\\d+/?$"
+      ],
+      "seeds": [
+        "https://www.gutenberg.org/ebooks/1342",
+        "https://www.gutenberg.org/ebooks/84",
+        "https://www.gutenberg.org/ebooks/11",
+        "https://www.gutenberg.org/ebooks/2701",
+        "https://www.gutenberg.org/ebooks/1661",
+        "https://www.gutenberg.org/ebooks/98",
+        "https://www.gutenberg.org/ebooks/5200",
+        "https://www.gutenberg.org/ebooks/2600",
+        "https://www.gutenberg.org/ebooks/1080",
+        "https://www.gutenberg.org/ebooks/1232",
+        "https://www.gutenberg.org/ebooks/345",
+        "https://www.gutenberg.org/ebooks/43"
+      ],
+      "max_depth": 1,
+      "max_pages": 110,
+      "notes": "Tens of thousands of public-domain books, carefully transcribed and freely readable."
+    },
+    {
+      "id": "standard-ebooks",
+      "name": "Standard Ebooks",
+      "home": "https://standardebooks.org/ebooks",
+      "kind": "archive",
+      "tags": [
+        "books",
+        "public-domain",
+        "ebooks",
+        "literature"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://standardebooks\\.org/ebooks/[^/]+/[^/]+"
+      ],
+      "exclude": [
+        "/downloads/",
+        "/text"
+      ],
+      "max_depth": 1,
+      "max_pages": 110,
+      "notes": "Volunteer-produced, beautifully typeset editions of public-domain literature."
+    },
+    {
+      "id": "openlibrary-subjects",
+      "name": "Open Library Subjects",
+      "home": "https://openlibrary.org/subjects/zines",
+      "kind": "archive",
+      "tags": [
+        "books",
+        "subjects",
+        "zines",
+        "open-library"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://openlibrary\\.org/subjects/[a-z0-9_]+/?$"
+      ],
+      "seeds": [
+        "https://openlibrary.org/subjects/fandom",
+        "https://openlibrary.org/subjects/science_fiction",
+        "https://openlibrary.org/subjects/fantasy",
+        "https://openlibrary.org/subjects/poetry",
+        "https://openlibrary.org/subjects/folklore",
+        "https://openlibrary.org/subjects/comics",
+        "https://openlibrary.org/subjects/art",
+        "https://openlibrary.org/subjects/music",
+        "https://openlibrary.org/subjects/history",
+        "https://openlibrary.org/subjects/philosophy",
+        "https://openlibrary.org/subjects/mystery",
+        "https://openlibrary.org/subjects/biography",
+        "https://openlibrary.org/subjects/travel",
+        "https://openlibrary.org/subjects/architecture",
+        "https://openlibrary.org/subjects/photography"
+      ],
+      "max_depth": 1,
+      "max_pages": 50,
+      "notes": "Bibliographic subject shelves from Open Library, from zines and fandom to folklore and philosophy."
+    },
+    {
+      "id": "debian-lists",
+      "name": "Debian Mailing Lists",
+      "home": "https://lists.debian.org/",
+      "kind": "mailing-list",
+      "tags": [
+        "mailing-list",
+        "debian",
+        "free-software",
+        "archive"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://lists\\.debian\\.org/(devel|users|i18n|ports|bugs|misc|other|debconf|debian-announce|debian-project)\\.html$"
+      ],
+      "seeds": [
+        "https://lists.debian.org/devel.html",
+        "https://lists.debian.org/users.html",
+        "https://lists.debian.org/debian-project.html"
+      ],
+      "exclude": [
+        "/bounces",
+        "/cgi-bin",
+        "/msgid-search",
+        "/search\\.html$",
+        "/[0-9]{4}/"
+      ],
+      "max_depth": 1,
+      "max_pages": 50,
+      "notes": "Public Debian mailing-list overviews: projects, releases, ports, bugs and community."
+    },
+    {
+      "id": "occrp",
+      "name": "OCCRP Investigations",
+      "home": "https://www.occrp.org/en",
+      "kind": "archive",
+      "tags": [
+        "underworld-atlas",
+        "organized-crime",
+        "investigation",
+        "corruption",
+        "scams",
+        "money-laundering"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://www\\.occrp\\.org/en/(investigation|investigations|news|scoop|scoops|feature|features|organized-crime|money-laundering|enablers|sanctions|corruption)/"
+      ],
+      "exclude": [
+        "/(feed|search|donate|about|contact|jobs)(/|\\?|$)",
+        "/regions/",
+        "/tag/"
+      ],
+      "seeds": [
+        "https://www.occrp.org/en/organized-crime",
+        "https://www.occrp.org/en/organized-crime/scams",
+        "https://www.occrp.org/en/organized-crime/cybercrime",
+        "https://www.occrp.org/en/organized-crime/human-trafficking",
+        "https://www.occrp.org/en/money-laundering",
+        "https://www.occrp.org/en/enablers",
+        "https://www.occrp.org/en/sanctions"
+      ],
+      "max_depth": 2,
+      "max_pages": 130,
+      "notes": "Organized Crime and Corruption Reporting Project: cross-border investigations into criminal networks, scams, trafficking and the enablers behind them."
+    },
+    {
+      "id": "global-initiative",
+      "name": "Global Initiative Against Transnational Organized Crime",
+      "home": "https://globalinitiative.net/",
+      "kind": "archive",
+      "tags": [
+        "underworld-atlas",
+        "organized-crime",
+        "research",
+        "scams",
+        "trafficking",
+        "counterfeits"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://globalinitiative\\.net/(analysis/|crime_type/|theme/|region/)"
+      ],
+      "exclude": [
+        "/wp-json/",
+        "/wp-content/",
+        "/feed/",
+        "/profile/",
+        "/about-us/",
+        "/events",
+        "/multimedia"
+      ],
+      "seeds": [
+        "https://globalinitiative.net/analysis",
+        "https://globalinitiative.net/analysis/criminal-convergence-chinese-scam-syndicates-south-asia/",
+        "https://globalinitiative.net/analysis/divided-lands-cyber-scams-cambodia/",
+        "https://globalinitiative.net/analysis/crime-as-a-service-guarantee-platforms/",
+        "https://globalinitiative.net/crime_type/illicit-trade-counterfeits/",
+        "https://globalinitiative.net/crime_type/human-trafficking/",
+        "https://globalinitiative.net/theme/money-laundering/"
+      ],
+      "max_depth": 2,
+      "max_pages": 130,
+      "notes": "Independent research network on transnational organized crime: scam economies, illicit trade, trafficking and financial crime."
+    },
+    {
+      "id": "icij",
+      "name": "ICIJ Investigations",
+      "home": "https://www.icij.org/investigations/",
+      "kind": "archive",
+      "tags": [
+        "underworld-atlas",
+        "investigative-journalism",
+        "money-laundering",
+        "shell-companies",
+        "finance"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://www\\.icij\\.org/(investigations|category/investigations|news|inside-icij)/"
+      ],
+      "exclude": [
+        "/wp-admin/",
+        "/wp-json/",
+        "/feed/",
+        "/donate/",
+        "/about/",
+        "/leak",
+        "/newsletter"
+      ],
+      "seeds": [
+        "https://www.icij.org/investigations/",
+        "https://www.icij.org/investigations/panama-papers/",
+        "https://www.icij.org/investigations/pandora-papers/",
+        "https://www.icij.org/investigations/fincen-files/",
+        "https://www.icij.org/investigations/coin-laundry/",
+        "https://www.icij.org/investigations/cyprus-confidential/"
+      ],
       "max_depth": 2,
       "max_pages": 100,
-      "notes": "Long-running tabletop RPG discussion forum; operator must confirm robots.txt and site terms."
+      "notes": "International Consortium of Investigative Journalists: cross-border reporting on offshore finance, shell companies and the enablers of illicit money."
+    },
+    {
+      "id": "unodc",
+      "name": "UNODC \u2014 Organized Crime & Trafficking",
+      "home": "https://www.unodc.org/unodc/en/organized-crime/toc.html",
+      "kind": "archive",
+      "tags": [
+        "underworld-atlas",
+        "organized-crime",
+        "trafficking",
+        "drugs",
+        "united-nations",
+        "research"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://www\\.unodc\\.org/unodc/en/(organized-crime|drugs|human-trafficking|trafficking|firearms-protocol|cybercrime|corruption|money-laundering|environment-climate)/"
+      ],
+      "exclude": [
+        "/search",
+        "/site-search",
+        "/enl/",
+        "/frontdoor/",
+        "/cgi-bin/",
+        "/multimedia/",
+        "/test/"
+      ],
+      "seeds": [
+        "https://www.unodc.org/unodc/en/organized-crime/intro.html",
+        "https://www.unodc.org/unodc/en/organized-crime/toc.html",
+        "https://www.unodc.org/unodc/en/human-trafficking/index.html",
+        "https://www.unodc.org/unodc/en/firearms-protocol/index.html",
+        "https://www.unodc.org/unodc/en/drugs/world-drug-problem.html",
+        "https://www.unodc.org/unodc/en/cybercrime/convention/home.html"
+      ],
+      "max_depth": 2,
+      "max_pages": 110,
+      "notes": "United Nations Office on Drugs and Crime: thematic pages on organized crime, trafficking, drugs, firearms and cybercrime."
+    },
+    {
+      "id": "anarchist-library",
+      "name": "The Anarchist Library",
+      "home": "https://theanarchistlibrary.org/library",
+      "kind": "zine",
+      "tags": [
+        "zines",
+        "essays",
+        "archive",
+        "politics",
+        "counterculture"
+      ],
+      "lang": "en",
+      "include": [
+        "^https://theanarchistlibrary\\.org/library/"
+      ],
+      "exclude": [
+        "/bookbuilder",
+        "/random",
+        "/edit/",
+        "/git/"
+      ],
+      "seeds": [
+        "https://theanarchistlibrary.org/library",
+        "https://theanarchistlibrary.org/latest"
+      ],
+      "max_depth": 1,
+      "max_pages": 90,
+      "notes": "A large online archive of anarchist pamphlets, zines and essays preserved as plain text for readers."
     }
   ]
 }

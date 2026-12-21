@@ -3,7 +3,7 @@
   "info": {
     "title": "QNTM Core API",
     "version": "0.1.0",
-    "description": "qntm-core HTTP API v0: own-index and Torznab search, Stats, Stremio search catalog and an explicit Phase 0 stream stub, plus the Undernet deep-web search index (`/quantum/search`, `/undernet/search`, `/undernet/stats`, `/undernet/sources`). MCP tool contract v0 is committed in docs/mcp-tools.json (tools: search, best_release, resolve_streams, play); the MCP server itself is Phase 3."
+    "description": "Quantum HTTP API v0: own-index and Torznab search, stats, Stremio search catalog and an explicit Phase 0 stream stub, the Undernet deep-web index (`/quantum/search`, `/undernet/search`, `/undernet/stats`, `/undernet/sources`, `/undernet/facets`) and the embedded web search interface at `/` (assets under `/assets/{file}`). MCP tool contract v0 is committed in docs/mcp-tools.json (tools: search, best_release, resolve_streams, play); the MCP server itself is Phase 3."
   },
   "servers": [
     {
@@ -1123,6 +1123,67 @@
           }
         }
       }
+    },
+    "/undernet/facets": {
+      "get": {
+        "summary": "Undernet facet counts for the web interface",
+        "description": "Distinct counts by page kind, source, tag, domain and language across the Undernet index.",
+        "responses": {
+          "200": {
+            "description": "Facet counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "facets": {
+                      "type": "object",
+                      "properties": {
+                        "kinds": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetCount"
+                          }
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetCount"
+                          }
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetCount"
+                          }
+                        },
+                        "domains": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetCount"
+                          }
+                        },
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetCount"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "facets"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Undernet index is not attached"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1271,6 +1332,21 @@
         "required": [
           "name",
           "title"
+        ]
+      },
+      "FacetCount": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "count"
         ]
       }
     },

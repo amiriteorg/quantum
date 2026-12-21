@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quantum — The Undernet, illuminated</title>
+  <meta name="description" content="Quantum is a quiet, curious search engine for the legitimate deep web: forums, zines, fan wikis, archives and mailing lists, curated by people and fetched politely.">
+  <meta name="theme-color" content="#07090d">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quantum — The Undernet, illuminated">
+  <meta property="og:description" content="Search forums, zines, fan wikis, archives and mailing lists — curated by people, fetched politely, ranked with BM25.">
+  <meta property="og:image" content="assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <script src="assets/theme.js?v=2"></script>
+  <script src="assets/app.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-a"></div>
+    <div class="ambient-glow ambient-glow-b"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-forum" viewBox="0 0 24 24">
+        <path d="M4 5.5h16v10.2H9.6L5.4 19v-3.3H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8 9.2h8M8 12.2h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-wiki" viewBox="0 0 24 24">
+        <path d="M4 5.8c2.8-.8 5.4-.5 8 1v12c-2.6-1.5-5.2-1.8-8-1zM20 5.8c-2.8-.8-5.4-.5-8 1v12c2.6-1.5 5.2-1.8 8-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-zine" viewBox="0 0 24 24">
+        <path d="M6 4h10l3 3v13H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M15.5 4v3.5H19M9 11h7M9 14.2h5.2M9 17.4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-archive" viewBox="0 0 24 24">
+        <path d="M4 7.2h16v12.3H4zM3 4h18v3.2H3zM9.7 11.2h4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24">
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M4.5 7l7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-blog" viewBox="0 0 24 24">
+        <path d="M5 19.5l3.8-.8L20 7.5 16.5 4 5.3 15.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M13.7 6.8L17.2 10.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      </symbol>
+      <symbol id="icon-other" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M15.5 8.5l-2 5-5 2 2-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-filter" viewBox="0 0 24 24">
+        <path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M16 8V6.5A1.5 1.5 0 0 0 14.5 5h-8A1.5 1.5 0 0 0 5 6.5v8A1.5 1.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.4 4.4L19 7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5l7 2.8v5.4c0 4.4-2.8 7.4-7 9-4.2-1.6-7-4.6-7-9V6.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8.8 12.2l2.2 2.2 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-leaf" viewBox="0 0 24 24">
+        <path d="M19.5 4.5C12 4.6 6.8 8 5.4 13.3c-.9 3.2 1.8 5.7 5 4.9 5.4-1.4 8.5-6.8 9.1-13.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M5 19.5c2.4-4.6 5.6-7.8 10.1-10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-wave" viewBox="0 0 24 24">
+        <path d="M3 9.5c2.4-2.6 4.8-2.6 7.2 0s4.8 2.6 7.2 0 4.2-2.2 3.6-1.2M3 14.5c2.4-2.6 4.8-2.6 7.2 0s4.8 2.6 7.2 0 4.2-2.2 3.6-1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" data-route="home" aria-label="Quantum home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <ellipse cx="30" cy="30" rx="24" ry="10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55" transform="rotate(-28 30 30)"/>
+            <ellipse cx="30" cy="30" rx="24" ry="10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".38" transform="rotate(32 30 30)"/>
+            <circle cx="30" cy="30" r="4.2" fill="currentColor"/>
+            <path d="M38 38L50 50" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="52" cy="16" r="2" fill="currentColor"/>
+            <circle cx="12" cy="42" r="1.4" fill="currentColor" opacity=".75"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Quantum</span>
+          <span class="brand-sub">Undernet search</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./" data-route="home">Search</a>
+        <a href="?view=atlas" data-route="atlas">Atlas</a>
+        <a href="?view=sources" data-route="sources">Sources</a>
+        <a href="?view=about" data-route="about">Method</a>
+        <a class="nav-external" href="https://github.com/amiriteorg/quantum" target="_blank" rel="noopener noreferrer">
+          GitHub
+          <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch theme">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- HOME -->
+    <section id="view-home" class="view" aria-label="Quantum search">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span>The Undernet · curated deep web</p>
+          <h1>Find the quiet<br><em>corners</em><br>of the web.</h1>
+          <p class="hero-lede">A search engine for forums, zines, fan wikis, archives and mailing lists. Curated by people, fetched politely, and ranked with BM25.</p>
+
+          <form id="search-form" class="search-shell" role="search" action="" method="get">
+            <label class="sr-only" for="search-input">Search the Undernet</label>
+            <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input id="search-input" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search zines, fan wikis, mailing lists…">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button class="search-submit" type="submit">
+              <span>Search</span>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </button>
+          </form>
+
+          <div class="suggestions" aria-label="Suggested searches">
+            <span class="suggestions-label">Try</span>
+            <button class="chip suggestion" type="button" data-suggestion="zines">zines</button>
+            <button class="chip suggestion" type="button" data-suggestion="archive">archive</button>
+            <button class="chip suggestion" type="button" data-suggestion="mailing list">mailing list</button>
+            <button class="chip suggestion" type="button" data-suggestion="fan culture">fan culture</button>
+            <button class="chip suggestion" type="button" data-suggestion="public domain">public domain</button>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit-frame">
+            <svg class="orbit" viewBox="0 0 520 480">
+              <defs>
+                <radialGradient id="orbit-core-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f6d58e" stop-opacity=".9"/>
+                  <stop offset="45%" stop-color="#f0c36d" stop-opacity=".22"/>
+                  <stop offset="100%" stop-color="#f0c36d" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="orbit-line" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f3d79b" stop-opacity=".8"/>
+                  <stop offset="55%" stop-color="#8fe9db" stop-opacity=".45"/>
+                  <stop offset="100%" stop-color="#8fe9db" stop-opacity=".05"/>
+                </linearGradient>
+              </defs>
+              <circle cx="260" cy="240" r="150" fill="url(#orbit-core-glow)" opacity=".5"/>
+              <g class="orbit-spin orbit-spin-slow">
+                <circle cx="260" cy="240" r="178" fill="none" stroke="url(#orbit-line)" stroke-width="1" stroke-dasharray="2 7"/>
+                <ellipse cx="260" cy="240" rx="242" ry="82" fill="none" stroke="url(#orbit-line)" stroke-width="1.1" transform="rotate(-24 260 240)"/>
+                <ellipse cx="260" cy="240" rx="242" ry="82" fill="none" stroke="url(#orbit-line)" stroke-width="1.1" transform="rotate(38 260 240)" opacity=".7"/>
+              </g>
+              <g class="orbit-spin orbit-spin-reverse">
+                <circle cx="260" cy="240" r="116" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/>
+                <path d="M260 64a176 176 0 0 1 150 88" fill="none" stroke="url(#orbit-line)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M404 330a176 176 0 0 1-292-8" fill="none" stroke="url(#orbit-line)" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+              <circle cx="260" cy="240" r="46" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1"/>
+              <circle cx="260" cy="240" r="11" fill="#f6d58e"/>
+              <circle cx="260" cy="240" r="19" fill="none" stroke="#f6d58e" stroke-opacity=".35" stroke-width="1"/>
+              <g class="orbit-node orbit-node-a"><circle cx="386" cy="142" r="4.5"/><circle cx="386" cy="142" r="11" class="orbit-ping"/></g>
+              <g class="orbit-node orbit-node-b"><circle cx="150" cy="164" r="4"/><circle cx="150" cy="164" r="10" class="orbit-ping"/></g>
+              <g class="orbit-node orbit-node-c"><circle cx="408" cy="352" r="3.6"/><circle cx="408" cy="352" r="9" class="orbit-ping"/></g>
+              <g class="orbit-node orbit-node-d"><circle cx="122" cy="336" r="3.2"/></g>
+              <g class="orbit-label orbit-label-a"><text x="404" y="134">FORUMS</text></g>
+              <g class="orbit-label orbit-label-b"><text x="86" y="152">ZINES</text></g>
+              <g class="orbit-label orbit-label-c"><text x="420" y="368">ARCHIVES</text></g>
+              <g class="orbit-label orbit-label-d"><text x="58" y="356">WIKIS</text></g>
+            </svg>
+            <div class="orbit-caption">
+              <span class="orbit-caption-dot" aria-hidden="true"></span>
+              <span>Indexing the slow web</span>
+              <span class="orbit-caption-rule" aria-hidden="true"></span>
+              <span class="mono">polite · bounded · curated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="stats-ribbon" aria-label="Index overview">
+        <dl class="stats-grid">
+          <div class="stat">
+            <dt>Pages indexed</dt>
+            <dd id="stat-pages">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Curated sources</dt>
+            <dd id="stat-sources">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Own-index releases</dt>
+            <dd id="stat-torrents">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Last indexed</dt>
+            <dd id="stat-freshness">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section features-section" aria-labelledby="features-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Field notes</p>
+            <h2 id="features-title">A quieter kind of search.</h2>
+          </div>
+          <p class="section-lede">The best parts of the web rarely trend. Quantum keeps a deliberate map of places worth reading — and treats their servers with respect.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number mono">01</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
+            <h3>Curated, not crawled blindly</h3>
+            <p>Every source is a reviewed catalogue entry: a home, a scope, a reason. We follow the links that belong — and leave the rest of the web alone.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number mono">02</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg></span>
+            <h3>Polite by construction</h3>
+            <p>robots.txt is a hard boundary. Gentle pacing, bounded bodies and retries, crawl-delay honoured, and Tor used only where it is asked for.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number mono">03</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+            <h3>Quiet by design</h3>
+            <p>No accounts. No tracking. No cookies. Search runs against a local BM25 index and links straight back to the original page.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section sources-preview" aria-labelledby="preview-sources-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The catalogue</p>
+            <h2 id="preview-sources-title">Shelves worth browsing.</h2>
+          </div>
+          <a class="text-link" href="?view=sources" data-route="sources">
+            All sources
+            <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </a>
+        </div>
+        <div id="home-sources-grid" class="source-grid" aria-live="polite">
+          <div class="state-card state-subtle">Loading the catalogue…</div>
+        </div>
+      </section>
+
+      <section class="atlas-promo" aria-labelledby="atlas-promo-title">
+        <div class="atlas-promo-copy">
+          <p class="eyebrow">New vertical · The Underworld Atlas</p>
+          <h2 id="atlas-promo-title">The shadow economy, <em>mapped.</em></h2>
+          <p>An open-source field guide to scam call centres, pill mills, counterfeit networks, grey-market organ brokers and the financial plumbing behind them — public reporting, official records and footnotes. No leaked personal data, no how-to.</p>
+        </div>
+        <a class="button button-ghost" href="?view=atlas" data-route="atlas">
+          Open the Atlas
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+      </section>
+
+      <section class="cta-band" aria-label="Search">
+        <div>
+          <p class="eyebrow">Start somewhere curious</p>
+          <h2>What are you looking for?</h2>
+        </div>
+        <button class="button button-primary" id="cta-focus-search" type="button">
+          Focus the search
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-search"></use></svg>
+        </button>
+      </section>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-results" class="view" aria-label="Search results" hidden>
+      <div class="results-hero">
+        <div class="results-heading">
+          <p class="eyebrow">Undernet search</p>
+          <h1 id="results-title" tabindex="-1">Results</h1>
+          <p class="results-summary" id="results-summary" role="status" aria-live="polite">Searching the catalogue…</p>
+        </div>
+        <form id="results-search-form" class="search-shell search-shell-compact" role="search" action="" method="get">
+          <label class="sr-only" for="results-search-input">Search the Undernet</label>
+          <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input id="results-search-input" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search the Undernet…">
+          <button class="search-submit" type="submit" aria-label="Search">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="results-layout">
+        <aside class="filters" id="filters" aria-label="Refine results">
+          <div class="filters-head">
+            <h2>Refine</h2>
+            <button class="text-button" id="clear-filters" type="button">Clear all</button>
+          </div>
+          <button class="button button-ghost filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-body">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-filter"></use></svg>
+            Filters
+            <span class="filters-toggle-count" id="filters-toggle-count" hidden></span>
+          </button>
+          <div class="filters-body" id="filters-body">
+            <fieldset class="filter-group">
+              <legend>Type</legend>
+              <div class="filter-options" id="kind-filters"></div>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Source</legend>
+              <div class="filter-options filter-sources" id="source-filters"></div>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Tag</legend>
+              <div class="filter-tags" id="tag-filters"></div>
+            </fieldset>
+            <div class="filter-group">
+              <label class="filter-label" for="filter-lang">Language</label>
+              <select id="filter-lang" class="select-input">
+                <option value="">Any language</option>
+              </select>
+            </div>
+            <p class="filter-note">Results are ranked with BM25 over titles, headings and page text. Filters narrow the same index.</p>
+          </div>
+        </aside>
+
+        <section class="results-panel" aria-labelledby="results-title">
+          <div class="active-filters" id="active-filters" aria-label="Active filters"></div>
+
+          <div id="results-loading" class="skeleton-list" hidden aria-hidden="true">
+            <div class="skeleton-card"><span class="skeleton-line w-25"></span><span class="skeleton-line w-70"></span><span class="skeleton-line w-95"></span><span class="skeleton-line w-60"></span></div>
+            <div class="skeleton-card"><span class="skeleton-line w-20"></span><span class="skeleton-line w-55"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-45"></span></div>
+            <div class="skeleton-card"><span class="skeleton-line w-30"></span><span class="skeleton-line w-65"></span><span class="skeleton-line w-85"></span><span class="skeleton-line w-50"></span></div>
+          </div>
+
+          <div id="results-error" class="state-card state-error" hidden role="alert">
+            <h2>The index did not answer.</h2>
+            <p id="results-error-message">Something went wrong while searching. Check your connection and try again.</p>
+            <button class="button button-ghost" id="results-retry" type="button">Try again</button>
+          </div>
+
+          <div id="results-empty" class="state-card" hidden>
+            <span class="state-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></span>
+            <h2>No pages matched that search.</h2>
+            <p id="results-empty-message">Try a broader phrase, or clear a filter to see the rest of the catalogue.</p>
+            <div class="state-actions">
+              <button class="button button-ghost" id="empty-clear-filters" type="button">Clear filters</button>
+              <button class="button button-primary" id="empty-try-zines" type="button">Try “zines”</button>
+            </div>
+          </div>
+
+          <div id="results-list" class="results-list"></div>
+
+          <div class="load-more-wrap">
+            <button class="button button-ghost" id="load-more" type="button" hidden>
+              <span id="load-more-label">Load more</span>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- UNDERWORLD ATLAS -->
+    <section id="view-atlas" class="view page-view atlas-view" aria-labelledby="atlas-title" hidden>
+      <div class="page-head atlas-head">
+        <p class="eyebrow">The Underworld Atlas · OSINT field guide</p>
+        <h1 id="atlas-title" tabindex="-1">The shadow economy,<br><em>mapped.</em></h1>
+        <p class="page-lede">Scam call centres, pill mills, counterfeit networks and grey-market organ brokers — an open-source encyclopedia of illicit markets, assembled from public-interest reporting and official records, with footnotes.</p>
+        <div class="atlas-ethics">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-shield"></use></svg>
+          <p><strong>Public record, not a how-to.</strong> Every dossier links to public reporting or official material. This atlas contains no leaked personal data, no marketplace links, no referral or sourcing information, and no operational guidance. Named actors appear only as reported by the linked sources; a map is not an accusation.</p>
+        </div>
+      </div>
+
+      <dl class="atlas-metrics" aria-label="Atlas overview">
+        <div class="stat"><dt>Reporting pages indexed</dt><dd id="atlas-total">—</dd></div>
+        <div class="stat"><dt>Public sources</dt><dd id="atlas-sources">—</dd></div>
+        <div class="stat"><dt>Dossiers mapped</dt><dd>5</dd></div>
+        <div class="stat"><dt>Leaked personal records</dt><dd>0</dd></div>
+      </dl>
+
+      <section class="atlas-map-section" aria-labelledby="atlas-map-title">
+        <div class="section-head atlas-map-head">
+          <div>
+            <p class="eyebrow">Field map</p>
+            <h2 id="atlas-map-title">Five markets, one shadow economy.</h2>
+          </div>
+          <p class="section-lede">Select a cluster to read its dossier. Counts update from the live index of public reporting.</p>
+        </div>
+        <div class="atlas-map-wrap">
+          <div class="atlas-map" role="group" aria-label="Shadow economy map">
+            <svg class="atlas-links" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="atlas-line-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f3cf8a" stop-opacity=".7"/>
+                  <stop offset="100%" stop-color="#8fe9db" stop-opacity=".35"/>
+                </linearGradient>
+                <linearGradient id="atlas-line-teal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8fe9db" stop-opacity=".55"/>
+                  <stop offset="100%" stop-color="#f3a6b8" stop-opacity=".45"/>
+                </linearGradient>
+              </defs>
+              <path d="M170 112 C 300 90, 360 150, 500 240" fill="none" stroke="url(#atlas-line-gold)" stroke-width="1.4"/>
+              <path d="M830 112 C 700 90, 640 150, 500 240" fill="none" stroke="url(#atlas-line-teal)" stroke-width="1.4"/>
+              <path d="M170 365 C 300 400, 370 330, 500 240" fill="none" stroke="url(#atlas-line-teal)" stroke-width="1.4"/>
+              <path d="M830 365 C 700 400, 630 330, 500 240" fill="none" stroke="url(#atlas-line-gold)" stroke-width="1.4"/>
+              <path d="M170 112 C 300 200, 330 320, 170 365" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="1" stroke-dasharray="3 7"/>
+              <path d="M830 112 C 700 200, 670 320, 830 365" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="1" stroke-dasharray="3 7"/>
+              <circle cx="500" cy="240" r="120" fill="none" stroke="currentColor" stroke-opacity=".09" stroke-width="1" stroke-dasharray="2 8"/>
+              <circle cx="500" cy="240" r="210" fill="none" stroke="currentColor" stroke-opacity=".06" stroke-width="1"/>
+              <text x="320" y="124" class="atlas-edge-label">fraud proceeds</text>
+              <text x="620" y="124" class="atlas-edge-label">logistics &amp; forgery</text>
+              <text x="300" y="346" class="atlas-edge-label">medical supply</text>
+              <text x="620" y="346" class="atlas-edge-label">recruitment</text>
+            </svg>
+            <div class="atlas-nodes">
+              <button class="atlas-node atlas-node-scams" type="button" data-atlas-target="dossier-scams">
+                <span class="atlas-node-icon"><svg class="icon" aria-hidden="true"><use href="#icon-wave"></use></svg></span>
+                <span class="atlas-node-copy"><span class="atlas-node-kicker mono">01 · Fraud</span><span class="atlas-node-title">Scam call centres</span><span class="atlas-node-count"><span data-atlas-count="scams">—</span> pages</span></span>
+              </button>
+              <button class="atlas-node atlas-node-counterfeit" type="button" data-atlas-target="dossier-counterfeits">
+                <span class="atlas-node-icon"><svg class="icon" aria-hidden="true"><use href="#icon-archive"></use></svg></span>
+                <span class="atlas-node-copy"><span class="atlas-node-kicker mono">02 · Fakes</span><span class="atlas-node-title">Counterfeit networks</span><span class="atlas-node-count"><span data-atlas-count="counterfeits">—</span> pages</span></span>
+              </button>
+              <div class="atlas-hub">
+                <span class="atlas-hub-orbit" aria-hidden="true"></span>
+                <span class="atlas-node-kicker mono">Hub · Enablers</span>
+                <span class="atlas-hub-title">Money,<br>shells &amp; silence</span>
+                <span class="atlas-node-count"><span data-atlas-count="enablers">—</span> pages</span>
+              </div>
+              <button class="atlas-node atlas-node-pill" type="button" data-atlas-target="dossier-pills">
+                <span class="atlas-node-icon"><svg class="icon" aria-hidden="true"><use href="#icon-zine"></use></svg></span>
+                <span class="atlas-node-copy"><span class="atlas-node-kicker mono">03 · Pharma</span><span class="atlas-node-title">Pill mills</span><span class="atlas-node-count"><span data-atlas-count="pills">—</span> pages</span></span>
+              </button>
+              <button class="atlas-node atlas-node-organs" type="button" data-atlas-target="dossier-organs">
+                <span class="atlas-node-icon"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg></span>
+                <span class="atlas-node-copy"><span class="atlas-node-kicker mono">04 · Bodies</span><span class="atlas-node-title">Organ brokers</span><span class="atlas-node-count"><span data-atlas-count="organs">—</span> pages</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="atlas-dossiers" aria-labelledby="atlas-dossiers-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Dossiers</p>
+            <h2 id="atlas-dossiers-title">A field guide to the shadow economy.</h2>
+          </div>
+          <p class="section-lede">Each dossier names the pattern, the public record behind it, and a way into the indexed reporting. Footnotes open at the source.</p>
+        </div>
+        <div class="dossier-grid">
+          <article class="dossier-card" id="dossier-scams">
+            <div class="dossier-head"><span class="dossier-num mono">01</span><span class="kind-badge kind-forum">Fraud</span><span class="dossier-count"><span data-atlas-count="scams">—</span> indexed pages</span></div>
+            <h3>Scam call centres</h3>
+            <p class="dossier-lede">Industrial-scale fraud compounds — often in Southeast Asia — combine romance and investment scams with trafficked labour and crypto laundering. Public research traces how syndicates, recruitment networks and local enablers converge.</p>
+            <ul class="dossier-signals">
+              <li><strong>Pattern:</strong> scripted social-engineering compounds run as businesses, with quotas, compounds and cross-border recruitment.</li>
+              <li><strong>Convergence:</strong> cyber-fraud, human trafficking and money laundering share logistics, recruiters and financial rails.</li>
+              <li><strong>Public record:</strong> UNODC and GI-TOC analysis; OCCRP reporting on scams and cybercrime.</li>
+            </ul>
+            <div class="dossier-foot">
+              <ol class="footnotes">
+                <li><a href="https://globalinitiative.net/analysis/criminal-convergence-chinese-scam-syndicates-south-asia/" target="_blank" rel="noopener noreferrer">GI-TOC — Criminal convergence: Chinese scam syndicates in South Asia</a></li>
+                <li><a href="https://globalinitiative.net/analysis/divided-lands-cyber-scams-cambodia/" target="_blank" rel="noopener noreferrer">GI-TOC — Divided lands: cyber scams in Cambodia</a></li>
+                <li><a href="https://www.occrp.org/en/organized-crime/scams" target="_blank" rel="noopener noreferrer">OCCRP — Organized crime: scams</a></li>
+              </ol>
+              <button class="button button-ghost dossier-explore" type="button" data-atlas-query="scam">Explore reporting <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+          </article>
+
+          <article class="dossier-card" id="dossier-counterfeits">
+            <div class="dossier-head"><span class="dossier-num mono">02</span><span class="kind-badge kind-zine">Fakes</span><span class="dossier-count"><span data-atlas-count="counterfeits">—</span> indexed pages</span></div>
+            <h3>Counterfeit networks</h3>
+            <p class="dossier-lede">Fake medicines, luxury goods, currency and industrial inputs move through layered supply chains and regional hubs. Seizures and investigations show forgery networks overlapping with sanctions evasion and organized crime.</p>
+            <ul class="dossier-signals">
+              <li><strong>Pattern:</strong> production and finishing in one place, branding and paperwork in another, distribution through e-commerce and freight.</li>
+              <li><strong>Harm:</strong> counterfeit medicines and fertilizers carry health and safety risks; art and luxury forgery launders reputation and value.</li>
+              <li><strong>Public record:</strong> GI-TOC crime-type pages, OCCRP seizure reporting, UNODC firearms and illicit goods material.</li>
+            </ul>
+            <div class="dossier-foot">
+              <ol class="footnotes">
+                <li><a href="https://globalinitiative.net/crime_type/illicit-trade-counterfeits/" target="_blank" rel="noopener noreferrer">GI-TOC — Illicit trade: counterfeits</a></li>
+                <li><a href="https://www.occrp.org/en/news/iraq-seizes-800-tonnes-of-fake-fertilizer-made-of-soil-gypsum-and-tire-waste" target="_blank" rel="noopener noreferrer">OCCRP — Iraq seizes 800 tonnes of fake fertilizer</a></li>
+                <li><a href="https://www.occrp.org/en/news/belgium-seizes-up-to-6500-artworks-in-forgery-probe" target="_blank" rel="noopener noreferrer">OCCRP — Belgium seizes up to 6,500 artworks in forgery probe</a></li>
+              </ol>
+              <button class="button button-ghost dossier-explore" type="button" data-atlas-query="counterfeit">Explore reporting <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+          </article>
+
+          <article class="dossier-card" id="dossier-pills">
+            <div class="dossier-head"><span class="dossier-num mono">03</span><span class="kind-badge kind-wiki">Pharma</span><span class="dossier-count"><span data-atlas-count="pills">—</span> indexed pages</span></div>
+            <h3>Pill mills</h3>
+            <p class="dossier-lede">“Pill mill” describes clinics and prescribers that issue controlled substances outside legitimate medical practice. Reporting and regulatory cases trace rogue prescribing through telehealth, pharmacies, supply chains and laundering.</p>
+            <ul class="dossier-signals">
+              <li><strong>Pattern:</strong> high-volume prescribing, cash-heavy clinics and pharmacy chains that bypass clinical safeguards.</li>
+              <li><strong>Overlap:</strong> controlled medicines, counterfeit pharmaceuticals and financial crime often share distribution and payment rails.</li>
+              <li><strong>Public record:</strong> UNODC drug material, OCCRP organized-crime/drugs coverage and Transparency International health-sector reporting.</li>
+            </ul>
+            <div class="dossier-foot">
+              <ol class="footnotes">
+                <li><a href="https://www.unodc.org/unodc/en/drugs/world-drug-problem.html" target="_blank" rel="noopener noreferrer">UNODC — The world drug problem</a></li>
+                <li><a href="https://www.occrp.org/en/organized-crime/drugs" target="_blank" rel="noopener noreferrer">OCCRP — Organized crime: drugs</a></li>
+                <li><a href="https://www.transparency.org/en/what-is-corruption" target="_blank" rel="noopener noreferrer">Transparency International — What is corruption?</a></li>
+              </ol>
+              <button class="button button-ghost dossier-explore" type="button" data-atlas-query="opioid medicine">Explore reporting <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+          </article>
+
+          <article class="dossier-card" id="dossier-organs">
+            <div class="dossier-head"><span class="dossier-num mono">04</span><span class="kind-badge kind-archive">Bodies</span><span class="dossier-count"><span data-atlas-count="organs">—</span> indexed pages</span></div>
+            <h3>Grey-market organ brokers</h3>
+            <p class="dossier-lede">Organ brokerage exploits donors and patients across borders. Public investigations examine trafficking for organ removal, transplant tourism, coercion and weak oversight of medical systems and intermediaries.</p>
+            <ul class="dossier-signals">
+              <li><strong>Pattern:</strong> brokers, clinics and travel intermediaries connecting vulnerable donors with paying recipients across jurisdictions.</li>
+              <li><strong>Overlap:</strong> human trafficking, corruption in health systems and weak transplant oversight.</li>
+              <li><strong>Public record:</strong> UNODC human-trafficking material, GI-TOC trafficking research and OCCRP reporting on surrogacy and exploitation.</li>
+            </ul>
+            <div class="dossier-foot">
+              <ol class="footnotes">
+                <li><a href="https://www.unodc.org/unodc/en/human-trafficking/index.html" target="_blank" rel="noopener noreferrer">UNODC — Human trafficking</a></li>
+                <li><a href="https://globalinitiative.net/crime_type/human-trafficking/" target="_blank" rel="noopener noreferrer">GI-TOC — Human trafficking</a></li>
+                <li><a href="https://www.occrp.org/en/news/council-of-europe-flags-weak-oversight-in-georgias-surrogacy-boom" target="_blank" rel="noopener noreferrer">OCCRP — Council of Europe flags weak oversight in Georgia’s surrogacy boom</a></li>
+              </ol>
+              <button class="button button-ghost dossier-explore" type="button" data-atlas-query="surrogacy">Explore reporting <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+          </article>
+
+          <article class="dossier-card dossier-card-wide" id="dossier-enablers">
+            <div class="dossier-head"><span class="dossier-num mono">05</span><span class="kind-badge kind-mailing-list">Enablers</span><span class="dossier-count"><span data-atlas-count="enablers">—</span> indexed pages</span></div>
+            <h3>The financial plumbing</h3>
+            <p class="dossier-lede">Behind the visible market sits the infrastructure that lets it operate: shell companies, beneficial-ownership opacity, sanctions evasion and professional enablers. Cross-border investigations such as the Panama and Pandora Papers mapped that machinery; this atlas indexes public reporting about it.</p>
+            <ul class="dossier-signals">
+              <li><strong>Pattern:</strong> layered corporate structures, nominee directors and jurisdictions with weak beneficial-ownership disclosure.</li>
+              <li><strong>Convergence:</strong> the same enablers appear across fraud, counterfeits, trafficking and corruption.</li>
+              <li><strong>Public record:</strong> ICIJ investigations, OCCRP enablers and money-laundering coverage, Transparency International ownership research.</li>
+            </ul>
+            <div class="dossier-foot">
+              <ol class="footnotes">
+                <li><a href="https://www.icij.org/investigations/panama-papers/" target="_blank" rel="noopener noreferrer">ICIJ — The Panama Papers</a></li>
+                <li><a href="https://www.occrp.org/en/enablers" target="_blank" rel="noopener noreferrer">OCCRP — Enablers</a></li>
+                <li><a href="https://www.transparency.org/en/news/who-really-owns-it" target="_blank" rel="noopener noreferrer">Transparency International — Who really owns it?</a></li>
+                <li><a href="https://www.transparency.org/en/news/financial-intelligence-units-powerful-tools-against-corruption" target="_blank" rel="noopener noreferrer">Transparency International — Financial intelligence units</a></li>
+              </ol>
+              <button class="button button-ghost dossier-explore" type="button" data-atlas-query="money laundering shell companies">Explore reporting <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="atlas-method-card" aria-labelledby="atlas-method-title">
+        <div>
+          <p class="eyebrow">Method · cross-referencing</p>
+          <h2 id="atlas-method-title">How the map connects.</h2>
+          <p>Public reporting is crawled politely, tagged by market and theme, and indexed with BM25. The field map queries that same index; dossiers cross-reference shared enablers — shell companies, recruiters, logistics and medical supply — instead of repeating unverified claims. Structured named-entity resolution over leaked data is deliberately out of scope; this is a public-record reading map, not a database of accusations.</p>
+        </div>
+        <ul class="atlas-method-facts">
+          <li><span class="mono">Indexed</span><strong>OCCRP · GI-TOC · ICIJ · UNODC</strong></li>
+          <li><span class="mono">Footnoted</span><strong>Transparency International · official records</strong></li>
+          <li><span class="mono">Stored</span><strong>Bounded extracted text &amp; snippets only</strong></li>
+          <li><span class="mono">Never</span><strong>Leaked PII · marketplaces · how-to</strong></li>
+        </ul>
+      </section>
+
+      <section class="atlas-reporting-section" aria-labelledby="atlas-reporting-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">From the index</p>
+            <h2 id="atlas-reporting-title">Latest in the Atlas.</h2>
+          </div>
+          <button class="text-link" type="button" id="atlas-browse-all">Browse all Atlas reporting <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+        </div>
+        <div id="atlas-reporting" class="atlas-reporting-grid" aria-live="polite">
+          <div class="state-card state-subtle">Loading the Atlas index…</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- SOURCES -->
+    <section id="view-sources" class="view page-view" aria-labelledby="sources-title" hidden>
+      <div class="page-head">
+        <p class="eyebrow">The catalogue</p>
+        <h1 id="sources-title" tabindex="-1">A map of places<br><em>worth reading.</em></h1>
+        <p class="page-lede">Quantum only crawls what a person has reviewed and added. These are the shelves currently on the map: their scope, their shape, and how much of each has been indexed.</p>
+      </div>
+      <div id="sources-error" class="state-card state-error" hidden role="alert">
+        <h2>The catalogue could not be opened.</h2>
+        <p id="sources-error-message">The sources list is unavailable right now.</p>
+        <button class="button button-ghost" id="sources-retry" type="button">Try again</button>
+      </div>
+      <div id="sources-grid" class="source-grid source-grid-full" aria-live="polite"></div>
+    </section>
+
+    <!-- ABOUT / METHOD -->
+    <section id="view-about" class="view page-view" aria-labelledby="about-title" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Method · guardrails · craft</p>
+        <h1 id="about-title" tabindex="-1">The Undernet,<br><em>in a better light.</em></h1>
+        <p class="page-lede">Most of the useful web is not dark — it is quiet. Forums, zines, fan wikis, mailing-list archives and public-domain shelves live outside the attention economy. Quantum is a small, careful instrument for finding them.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card about-card-feature">
+          <span class="eyebrow">How a page gets here</span>
+          <ol class="method-list">
+            <li>
+              <span class="method-num mono">01</span>
+              <div><h2>A person curates the source</h2><p>Each entry in the catalogue names a home, a kind, tags, and the scope of links that belong to it. Nothing is discovered by accident at scale.</p></div>
+            </li>
+            <li>
+              <span class="method-num mono">02</span>
+              <div><h2>The crawler asks politely</h2><p>robots.txt is parsed before a fetch. Crawl-delay and per-host pacing are honoured, responses are bounded, retries back off, and unreachable robots.txt fails closed. Tor is required for onion sources and never used as a hidden fallback.</p></div>
+            </li>
+            <li>
+              <span class="method-num mono">03</span>
+              <div><h2>The page is read, not mirrored</h2><p>Scripts, navigation and boilerplate are stripped. Only a bounded extract of the readable page — title, headings, text, tags and links — is kept for search. No raw pages, media or downloads are hosted here.</p></div>
+            </li>
+            <li>
+              <span class="method-num mono">04</span>
+              <div><h2>Tantivy finds the thread</h2><p>Pages are indexed with BM25 over titles, headings and body text, with exact facets for kind, source, tag, language and domain. Results link straight back to the original page.</p></div>
+            </li>
+          </ol>
+        </article>
+
+        <aside class="about-aside">
+          <div class="about-card">
+            <span class="eyebrow">Principles</span>
+            <ul class="principle-list">
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg><span><strong>No accounts, no cookies, no tracking.</strong> The index is shared; nothing about you is stored.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg><span><strong>Legitimate deep web only.</strong> No dark-web marketplaces, no hosts that disallow crawling, no FileJoker.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg><span><strong>Links out, not copies.</strong> Snippets are short; the page lives at its source.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"></use></svg><span><strong>Small and inspectable.</strong> Open-source Rust, SQLite and Tantivy — no black-box ranking model.</span></li>
+            </ul>
+          </div>
+          <div class="about-card about-api">
+            <span class="eyebrow">For the curious</span>
+            <h2>An open index,<br>a simple API.</h2>
+            <ul class="api-list mono">
+              <li><a href="undernet/search?q=zines" target="_blank" rel="noopener">GET /undernet/search?q=…</a></li>
+              <li><a href="undernet/stats" target="_blank" rel="noopener">GET /undernet/stats</a></li>
+              <li><a href="undernet/sources" target="_blank" rel="noopener">GET /undernet/sources</a></li>
+              <li><a href="undernet/facets" target="_blank" rel="noopener">GET /undernet/facets</a></li>
+            </ul>
+            <p class="about-footnote">Version <span id="about-version" class="mono">—</span> · <a href="https://github.com/amiriteorg/quantum" target="_blank" rel="noopener noreferrer">source on GitHub</a></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <ellipse cx="30" cy="30" rx="24" ry="10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55" transform="rotate(-28 30 30)"/>
+            <circle cx="30" cy="30" r="4.2" fill="currentColor"/>
+            <path d="M38 38L50 50" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Quantum <span class="footer-sep">·</span> <span class="muted">The Undernet, illuminated.</span></span>
+      </div>
+      <div class="footer-links">
+        <a href="?view=atlas" data-route="atlas">Atlas</a>
+        <a href="?view=about" data-route="about">Method</a>
+        <a href="?view=sources" data-route="sources">Sources</a>
+        <a href="undernet/stats" target="_blank" rel="noopener">Index stats</a>
+        <a href="https://github.com/amiriteorg/quantum" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <p class="footer-note">Curated deep-web search. No accounts, no tracking, no cookies. Pages remain at their sources.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-banner">Quantum’s interface needs JavaScript for search. You can still query the API directly at <a href="undernet/search?q=zines">/undernet/search</a>.</div>
+  </noscript>
+</body>
+</html>

@@ -109,3 +109,8 @@ Verification / rollback checks:
   no web index is attached.
 - Not yet verified in this change: live crawl of real external catalog sites, live Tor SOCKS5
   fetching, large-scale crawl throughput/memory, and production deployment (see `docs/GAPS.md`).
+  **Update 2026-12-21:** a live gentle-budget crawl of the curated sources in
+  `deploy/undernet/catalog.example.json` indexed **906 pages across 14 sources** (445 of them
+  Underworld Atlas reporting pages; robots.txt/per-host pacing honoured; zero robots blocks)
+  into the local deployment index. Live Tor/onion fetching and large-scale production load
+  remain unverified.

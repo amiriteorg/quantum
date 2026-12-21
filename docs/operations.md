@@ -80,14 +80,51 @@ bounded response bytes/timeouts/retries, and page/time budgets. One crawler proc
 an index at a time; in-flight claims are returned to the queue at start-up. `.onion` hosts and
 `tor: true` sources fail closed with `TorRequired` if no SOCKS5h proxy is configured. The API
 serves `GET /undernet/search?q=...&kind=&source=&tag=&lang=&domain=&limit=&offset=`,
-`GET /undernet/stats`, `GET /undernet/sources` and unified `GET /quantum/search?q=...` whenever
-the Undernet index is open (`serve` and `crawl --listen` attach it at start-up).
+`GET /undernet/stats`, `GET /undernet/sources`, `GET /undernet/facets` and unified
+`GET /quantum/search?q=...` whenever the Undernet index is open (`serve` and `crawl --listen`
+attach it at start-up).
+
+**The Underworld Atlas** is an editorial vertical over public reporting tagged
+`underworld-atlas` (`?view=atlas` in the web UI). Its sources are part of
+[`deploy/undernet/catalog.example.json`](../deploy/undernet/catalog.example.json) (OCCRP, GI-TOC,
+ICIJ, UNODC and general zine/forum/archive shelves); crawl with the same polite command. The
+dossiers cite public sources with external footnotes; no leaked personal data, marketplace links
+or operational guidance are indexed or displayed. A live gentle crawl on 2026-12-21 populated
+the local deployment index with 906 pages across 14 sources (445 tagged `underworld-atlas`
+from OCCRP, GI-TOC, ICIJ and UNODC); counts in the Atlas map are BM25 search totals and update
+as the index grows.
 
 Privacy/guardrails: no accounts, cookies or credentials are sent; only bounded extracted text,
 titles, tags, links and snippets are indexed (no raw pages/media); results link to the origin.
 Clearnet fetching rejects private/loopback/link-local/CGNAT/mapped addresses before connecting
 and on redirects, but DNS rebinding remains a residual risk — run public Undernet deployments on
 an isolated host/network. Live external and Tor crawls are not yet verified (see `docs/GAPS.md`).
+
+## Quantum web interface
+
+The web UI is embedded in `qntm`; serve it with an existing or freshly crawled data directory:
+
+```bash
+# single process: JSON API + web UI at http://127.0.0.1:7010/
+qntm --data-dir ./data serve --listen 127.0.0.1:7010
+# or with Docker: builds the image, publishes on 127.0.0.1:${QUANTUM_PORT:-7020}
+QUANTUM_DATA_DIR=$PWD/data docker compose -f deploy/quantum-web.yml up -d --build
+```
+
+It serves `/` (with `?q=`, `?view=sources`, `?view=about`), allowlisted `/assets/{file}`,
+`/favicon.svg`, `/favicon.ico`, `/site.webmanifest` and `/robots.txt` with strict CSP,
+`nosniff`, `no-referrer` and permissions-policy headers. Assets/API calls are relative and
+client views use query parameters, so it works under a reverse-proxy path prefix as well as at
+root. One process per data directory: stop any crawler writing the same Undernet index before
+starting the server. `deploy/quantum-web.yml` runs `serve` (no background DHT crawl).
+
+Preview deployment on this Mac mini: the service listens on `127.0.0.1:7020` and Tailscale
+Funnel mounts it publicly at `https://galahads-mac-mini.tail719902.ts.net:10000/quantum/`
+(`tailscale funnel --bg --https=10000 --set-path=/quantum http://127.0.0.1:7020`); the existing
+Funnel root (`127.0.0.1:7010`) is left untouched. For a production deploy on `ultra`, use
+`deploy/quantum-web.yml` behind Traefik/Coolify with a reviewed data snapshot and rate limits.
+The UI stores only a theme preference in browser localStorage; no accounts, cookies, analytics
+or external font/CDN requests.
 
 ## Backup
 
