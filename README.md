@@ -114,9 +114,10 @@ per-host pacing enforced. Live Tor/onion fetching has not been exercised yet. Se
 ## Quantum web interface
 
 The search interface is embedded in the API binary and served at `/` (and works under a reverse
-proxy path such as `/quantum/`): a warm editorial dark/light design with self-hosted fonts
-(Instrument Serif, Manrope, JetBrains Mono; OFL), an orbital index visual, BM25 search with
-faceted filtering, highlighted snippets, keyboard shortcuts, sources directory and method page.
+proxy path such as `/quantum/`): a monochrome glass dark/light design with self-hosted fonts
+(Manrope display/UI, JetBrains Mono metadata; OFL), a frosted orbital index instrument, a
+floating glass header and mobile bottom dock, BM25 search with faceted filtering, highlighted
+snippets, keyboard shortcuts, sources directory and method page.
 Assets are same-origin under a strict CSP; no accounts, cookies, tracking or external font
 requests. See [ADR-0005](docs/decisions/0005-quantum-web-ui.md) and
 [docs/operations.md](docs/operations.md).

@@ -227,7 +227,7 @@
         dom.themeToggle.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
         dom.themeToggle.title = isLight ? "Switch to dark theme" : "Switch to light theme";
       }
-      if (dom.themeMeta) dom.themeMeta.setAttribute("content", isLight ? "#f4efe4" : "#07090d");
+      if (dom.themeMeta) dom.themeMeta.setAttribute("content", isLight ? "#ecedef" : "#070708");
     };
     sync();
     if (!dom.themeToggle) return;

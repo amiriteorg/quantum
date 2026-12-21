@@ -845,7 +845,10 @@ mod tests {
         let css = get("/assets/styles.css").await;
         assert_eq!(css.status(), StatusCode::OK);
         assert_eq!(css.headers().get(header::CONTENT_TYPE).unwrap(), "text/css; charset=utf-8");
-        assert!(body_text(css).await.contains("Instrument Serif"));
+        let css_body = body_text(css).await;
+        assert!(css_body.contains("monochrome glass"));
+        assert!(css_body.contains("Manrope"));
+        assert!(css_body.contains("JetBrains Mono"));
 
         let js = get("/assets/app.js").await;
         assert_eq!(js.status(), StatusCode::OK);

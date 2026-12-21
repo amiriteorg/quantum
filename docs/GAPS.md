@@ -57,9 +57,10 @@ Updated 2026-12-21 (Phase 1 24 h memory re-soak evaluated; flat-memory gate not 
   `/torznab?t=caps|search`, `/manifest.json`, Stremio catalog and stream routes (with
   `/{cfg}/...` variants), plus `/health`, `/quantum/search`, `/undernet/search|stats|sources|facets`
   and the embedded Quantum web interface (`/`, allowlisted `/assets/{file}`, `/favicon.*`,
-  `/site.webmanifest`, `/robots.txt`; dark/light themes; strict CSP + nosniff/referrer/permissions
-  headers; self-hosted OFL fonts; no accounts/cookies/tracking; keyboard shortcuts, reduced
-  motion, responsive layout) and **The Underworld Atlas** (`?view=atlas`): five footnoted
+  `/site.webmanifest`, `/robots.txt`; monochrome glass dark/light themes; strict CSP +
+  nosniff/referrer/permissions headers; self-hosted OFL fonts; no accounts/cookies/tracking;
+  keyboard shortcuts, reduced motion, responsive layout with a mobile bottom nav dock) and
+  **The Underworld Atlas** (`?view=atlas`): five footnoted
   dossiers (scam call centres, counterfeit networks, pill mills, grey-market organ brokers,
   financial enablers), an SVG/HTML field map with live BM25 counts and latest Atlas reporting
   from the `underworld-atlas` tag over 445 indexed public-reporting pages (OCCRP, GI-TOC,

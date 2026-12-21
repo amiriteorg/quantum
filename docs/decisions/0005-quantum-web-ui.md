@@ -18,10 +18,13 @@ Decision:
    theme pre-paint script, self-hosted WOFF2 fonts, SVG/ICO/PNG brand assets and an OG card,
    compiled into the binary with `include_str!` / `include_bytes!`. No Node build step, no UI
    framework dependency, no external font/CDN requests.
-2. **Design system:** dark and light themes with measured WCAG AA contrast; warm ink/ivory,
-   gold and sea-glass accents; Instrument Serif display type, Manrope UI text and JetBrains
-   Mono metadata; an orbital "index map" hero visual; glass cards, fine rules and restrained
-   motion. Fonts are SIL Open Font License 1.1 with license texts under `web/fonts/`.
+2. **Design system:** monochrome glass, dark and light themes with measured WCAG AA contrast;
+   charcoal, silver and frosted-white surfaces; thin translucent borders, inset glass
+   highlights, chrome-gradient display accents, a subtle grain and orbital backdrop; Manrope
+   display/UI type and JetBrains Mono metadata; an orbital "index instrument" hero panel;
+   glass cards with restrained motion and a floating mobile bottom navigation dock. Fonts are
+   SIL Open Font License 1.1 with license texts under `web/fonts/` (Instrument Serif remains
+   licensed in the tree but is no longer loaded by the UI).
 3. **Workflow and states:** home discovery with catalogue stats and suggested searches;
    result view with kind/source/tag/language facets, active-filter chips, clear-all, load more
    (12 per page), highlighted query terms in plain-text snippets, result metadata (source,
@@ -67,7 +70,7 @@ Alternatives and tradeoffs:
 Consequences:
 
 - The binary carries ~0.6 MB of embedded web assets; no separate static server or CDN is
-  required. Changing assets requires rebuilding `qntm` (the `?v=1` query is bumped on changes).
+  required. Changing assets requires rebuilding `qntm` (the `?v=3` query is bumped on changes).
 - UI copy is English only; results need JavaScript; there is no service-worker offline mode
   or server-side rendering beyond the shell. These are recorded in `docs/GAPS.md`.
 - The local preview uses the Mac mini data directory behind the Tailscale Funnel at
