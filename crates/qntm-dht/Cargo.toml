@@ -1,0 +1,16 @@
+[package]
+name = "qntm-dht"
+description = "Wrapper around omnid-dht: read-only BitTorrent DHT seams (BEP 51/BEP 9) and the politeness budget"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+omnid-core.workspace = true
+omnid-dht.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
